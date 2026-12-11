@@ -1,67 +1,54 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const route='fw-1360-1402';
-const cacheName='zand-'+route+'-offline-v2';
-const files=['./','./index.html','./host.css','./host.js','./cache.manifest'];
-const setStatus=t=>{if($('status'))$('status').textContent=t;};
-const log=t=>{if($('debug'))$('debug').textContent+='\n'+t;};
-async function installCache(){
- const b=$('cacheBtn'); if(b)b.disabled=true;
- try{
-  if(!('caches'in window))throw Error('Cache API در این مرورگر پشتیبانی نمی‌شود');
-  const c=await caches.open(cacheName);let n=0;
-  for(const f of files){
-   let response;
-   try{response=await fetch(f,{cache:'no-cache'});}catch(e){response=await c.match(f);}
-   if(!response||(!response.ok&&response.type!=='opaque'))throw Error('فایل محلی در دسترس نیست: '+f);
-   await c.put(f,response.clone());n++;
-   if($('meter'))$('meter').style.width=(n/files.length*100)+'%';
-  }
-  setStatus('کش رابط محلی این مسیر آماده شد ('+n+'/'+files.length+' فایل). اکنون بررسی فایل‌های اجرای Exploit انجام می‌شود.');
-  log('[CACHE] shell cached: '+n+'/'+files.length);
-  return true;
- }catch(e){setStatus('نصب خودکار کش کامل نشد: '+e.message);log('[CACHE ERROR] '+e.message);return false;}
- finally{if(b)b.disabled=false;}
-}
-async function launchLocal(){
- const s=$('launchStatus');
- if(s)s.textContent='در حال بررسی فایل‌های محلی Exploit و GoldHEN…';
- try{
-  const [manifest,launcher]=await Promise.all([
-   fetch('./payload/host-config.json',{cache:'no-store'}),
-   fetch('./payload/launch.js',{cache:'no-store'})
-  ]);
-  if(!manifest.ok||!launcher.ok)throw Error('بسته محلی Exploit/GoldHEN هنوز در این شاخه نصب نشده است.');
-  const config=await manifest.json();
-  if(config.firmwareRoute!==route)throw Error('بسته payload با شاخه فریمور این صفحه تطابق ندارد.');
-  const script=document.createElement('script');
-  script.src='./payload/launch.js';script.onload=()=>{
-   if(typeof window.ZAND_HOST_START==='function')window.ZAND_HOST_START({route});
-   else if(s)s.textContent='فایل اجرا بارگذاری شد اما نقطه شروع ZAND_HOST_START تعریف نشده است.';
-  };
-  script.onerror=()=>{if(s)s.textContent='بارگذاری لانچر محلی ناموفق بود.';};
-  document.head.appendChild(script);
- }catch(e){if(s)s.textContent=e.message;log('[EXPLOIT NOT STARTED] '+e.message);}
-}
+const engine='./engine/index.html';
+const goldhen='./engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin';
 let started=false;
-async function begin(){
+const status=t=>{if($('launchStatus'))$('launchStatus').textContent=t;if($('status'))$('status').textContent=t;};
+const log=t=>{if($('debug'))$('debug').textContent+='\n'+t;};
+async function openLocalHost(){
  if(started)return;started=true;
- const counter=$('countdown');let left=3;
- if(counter)counter.textContent=String(left);
- const timer=setInterval(async()=>{
+ try{
+  status('در حال بررسی موتور محلی و فایل GoldHEN…');
+  const e=await fetch(engine,{method:'HEAD',cache:'no-store'});
+  if(!e.ok)throw Error('موتور محلی هنوز در انتشار سایت قرار نگرفته است.');
+  let hasGoldhen=false;
+  try{const g=await fetch(goldhen,{method:'HEAD',cache:'no-store'});hasGoldhen=g.ok;}catch(_){}
+  localStorage.setItem('autoJb',hasGoldhen?'true':'false');
+  localStorage.setItem('autoJbTimer','0');
+  if($('meter'))$('meter').style.width='100%';
+  if(hasGoldhen){
+   status('فایل GoldHEN محلی پیدا شد؛ میزبان فریمور باز و اجرای خودکار آغاز می‌شود.');
+   log('[GOLDHEN] local payload detected');
+  }else{
+   status('موتور Exploit محلی آماده است؛ فایل GoldHEN هنوز اضافه نشده، بنابراین اجرای خودکار تا افزودن آن متوقف می‌ماند.');
+   log('[GOLDHEN] missing: shared-payloads/goldhen_v2.4b18.14.bin');
+  }
+  log('[ROUTE] '+route+' / 13.60–14.02');
+  log('[ORIGIN] '+location.origin);
+  log('[RUNTIME] same-origin engine only');
+  setTimeout(()=>{location.href=engine;},350);
+ }catch(e){started=false;status(e.message);log('[START ERROR] '+e.message);}
+}
+async function begin(){
+ let left=3;const counter=$('countdown');
+ if(counter)counter.textContent='3';
+ const timer=setInterval(()=>{
   left--;
   if(counter)counter.textContent=left>0?String(left):'شروع';
-  if(left<=0){clearInterval(timer);setStatus('شمارش تمام شد؛ نصب خودکار کش آفلاین شروع شد.');await installCache();await launchLocal();}
+  if(left<=0){clearInterval(timer);openLocalHost();}
  },1000);
 }
-$('cacheBtn')?.addEventListener('click',async()=>{await installCache();await launchLocal();});
-$('launchBtn')?.addEventListener('click',launchLocal);
-$('debugBtn')?.addEventListener('click',()=>{
+$('launchBtn')?.addEventListener('click',openLocalHost);
+$('cacheBtn')?.addEventListener('click',openLocalHost);
+$('debugBtn')?.addEventListener('click',async()=>{
  log('[DEBUG] route: '+route);
- log('[DEBUG] origin: '+location.origin);
- log('[DEBUG] Cache API: '+('caches'in window?'available':'unavailable'));
- log('[DEBUG] external runtime hosts: disabled');
- log('[DEBUG] local exploit package: checked on launch');
+ try{
+  const e=await fetch(engine,{method:'HEAD',cache:'no-store'});
+  log('[DEBUG] local engine: '+(e.ok?'available':'missing'));
+  const g=await fetch(goldhen,{method:'HEAD',cache:'no-store'});
+  log('[DEBUG] GoldHEN: '+(g.ok?'available':'missing'));
+ }catch(e){log('[DEBUG] '+e.message);}
 });
-window.addEventListener('load',()=>setTimeout(begin,250));
+window.addEventListener('load',()=>setTimeout(begin,200));
 })();
