@@ -41,30 +41,46 @@ jobs:
             python3 - "$route/engine" <<'PY'
           from pathlib import Path
           import re, sys
+
           root = Path(sys.argv[1])
           index = root / "index.html"
           html = index.read_text(encoding="utf-8")
-          html = re.sub(r"\s*// redirect to http request[\s\S]*?(?=\n\s*</script>)",
-                        "\n        // ZAND: runtime stays on this origin; no third-party host redirect.\n",
-                        html, count=1)
+
+          html = re.sub(
+              r'\s*// redirect to http request[\s\S]*?(?=\n\s*</script>)',
+              '\n        // ZAND: runtime stays on this origin; no third-party host redirect.\n',
+              html,
+              count=1
+          )
+
           marker = """var savedTheme = localStorage.getItem('theme') || "index";"""
-          inject = ("if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');\n"
-                    "        localStorage.setItem('autoJbTimer', '0');\n        ")
+          inject = (
+              "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');\n"
+              "        localStorage.setItem('autoJbTimer', '0');\n        "
+          )
           if marker in html:
               html = html.replace(marker, inject + marker, 1)
+
           html = html.replace("<title>WebKitty</title>", "<title>ZAND DIGITAL | PS4 Host</title>")
           html = html.replace('content="ArabPixel"', 'content="ZAND DIGITAL; upstream credits in README"')
-          warning = ('<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;'
-                     'border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;'
-                     'text-align:center;direction:rtl">فایل رسمی GoldHEN در بستهٔ میزبان قرار ندارد. برای فعال‌شدن اجرای خودکار، '
-                     'فایل goldhen_v2.4b18.14.bin را در پوشهٔ shared-payloads مخزن قرار دهید و انتشار را دوباره اجرا کنید.</div>')
-          html = html.replace('<body class="bg-gray-900 text-white">',
-                              '<body class="bg-gray-900 text-white">\n' + warning, 1)
-          tail = ('''<script>
+
+          warning = (
+              '<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;'
+              'border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;'
+              'text-align:center;direction:rtl">فایل رسمی GoldHEN در بستهٔ میزبان قرار ندارد؛ اجرای خودکار تا افزودن '
+              'فایل رسمی و سازگار غیرفعال است.</div>'
+          )
+          html = html.replace(
+              '<body class="bg-gray-900 text-white">',
+              '<body class="bg-gray-900 text-white">\n' + warning,
+              1
+          )
+
+          tail = """<script>
           fetch('./includes/payloads/HEN/goldhen_v2.4b18.14.bin', {method:'HEAD', cache:'no-store'})
             .then(r => { if (r.ok) document.getElementById('zand-goldhen-warning')?.remove(); })
             .catch(() => {});
-          </script>''')
+          </script>"""
           html = html.replace("</body>", tail + "\n</body>", 1)
           index.write_text(html, encoding="utf-8")
 
@@ -76,24 +92,23 @@ jobs:
               initial.write_text(s, encoding="utf-8")
 
           has_goldhen = (root / "includes/payloads/HEN/goldhen_v2.4b18.14.bin").exists()
-          for manifest in (root / "includes/caches/manifest").glob("*.manifest"):
-              s = manifest.read_text(encoding="utf-8")
-              s = re.sub(r"^.*goldhen[^\n]*\n", "", s, flags=re.I | re.M)
-              if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin" not in s:
-                  s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin\n", 1)
-              s = re.sub(r"\nNETWORK:\n\*\s*$", "\nNETWORK:\n", s)
-              manifest.write_text(s, encoding="utf-8")
+          manifest_dir = root / "includes/caches/manifest"
+          if manifest_dir.exists():
+              for manifest in manifest_dir.glob("*.manifest"):
+                  s = manifest.read_text(encoding="utf-8")
+                  s = re.sub(r'^.*goldhen[^\n]*\n', '', s, flags=re.I | re.M)
+                  if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin" not in s:
+                      s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin\n", 1)
+                  s = re.sub(r'\nNETWORK:\n\*\s*$', '\nNETWORK:\n', s)
+                  manifest.write_text(s, encoding="utf-8")
 
           notice = root / "ZAND-VENDOR-NOTICE.md"
           notice.write_text(
               "# ZAND DIGITAL — Local exploit engine\n\n"
               "This folder vendors ArabPixel/WebKitty at commit df37e9510f569dd1ae0923be3226b85a724e9c1c.\n"
               "Upstream license: GNU AGPL-3.0. The upstream LICENSE and README are retained.\n"
-              "Exploit implementations and firmware-specific cache manifests are served from this ZAND DIGITAL origin.\n"
-              "The upstream HTTP redirect to its own host is removed.\n\n"
-              "GoldHEN binary files are not mirrored because a separate redistribution grant was not confirmed.\n"
-              "Add shared-payloads/goldhen_v2.4b18.14.bin once in the repository and run this deployment again.\n"
-              "The build copies it into all five routes and adds it to each AppCache manifest.\n",
+              "The upstream runtime redirect is removed; files are served from this ZAND DIGITAL origin.\n\n"
+              "GoldHEN binary files are not mirrored because a separate redistribution grant was not confirmed.\n",
               encoding="utf-8"
           )
           PY
@@ -108,8 +123,6 @@ jobs:
           fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
