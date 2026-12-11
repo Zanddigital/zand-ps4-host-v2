@@ -35,7 +35,7 @@ jobs:
             --output /tmp/GoldHEN_v2.4b18.7z
           mkdir -p /tmp/goldhen-extract
           7z x -y -o/tmp/goldhen-extract /tmp/GoldHEN_v2.4b18.7z
-          mapfile -t GOLDHEN_FILES < <(find /tmp/goldhen-extract -type f \\( -iname 'goldhen.bin' -o -iname 'goldhen*.bin' \\))
+          mapfile -t GOLDHEN_FILES < <(find /tmp/goldhen-extract -type f -iname '*goldhen*.bin')
           if [ "${#GOLDHEN_FILES[@]}" -ne 1 ]; then
             echo "Expected exactly one GoldHEN binary in the official release archive."
             find /tmp/goldhen-extract -type f -maxdepth 5 -print
@@ -195,7 +195,7 @@ jobs:
           """, encoding="utf-8")
 
           # Present only the official release actually included in this host.
-          html = re.sub(r'<details>\\s*<summary>Other versions</summary>[\\s\\S]*?</details>', '', html, count=1)
+          html = re.sub(r'<details>\s*<summary>Other versions</summary>[\s\S]*?</details>', '', html, count=1)
           html = html.replace('GHv2.4b18.14', 'GHv2.4b18')
           html = html.replace('GoldHEN v2.4b18.14', 'GoldHEN v2.4b18 (official)')
           html = html.replace(
