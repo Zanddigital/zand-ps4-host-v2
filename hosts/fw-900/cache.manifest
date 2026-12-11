@@ -1,0 +1,11 @@
+CACHE MANIFEST
+# ZAND DIGITAL fw-900 independent offline cache v1
+CACHE:
+./
+./index.html
+./host.css
+./host.js
+NETWORK:
+*
+FALLBACK:
+/ ./index.html
