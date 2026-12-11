@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# ZAND DIGITAL offline shell v2
+# ZAND DIGITAL offline shell v3
 CACHE:
 ./
 ./index.html
@@ -7,6 +7,26 @@ CACHE:
 ./app.js
 ./manifest.webmanifest
 ./sw.js
+./hosts/fw-900/index.html
+./hosts/fw-900/host.css
+./hosts/fw-900/host.js
+./hosts/fw-900/cache.manifest
+./hosts/fw-1000-1100/index.html
+./hosts/fw-1000-1100/host.css
+./hosts/fw-1000-1100/host.js
+./hosts/fw-1000-1100/cache.manifest
+./hosts/fw-1252-1300/index.html
+./hosts/fw-1252-1300/host.css
+./hosts/fw-1252-1300/host.js
+./hosts/fw-1252-1300/cache.manifest
+./hosts/fw-1360-1402/index.html
+./hosts/fw-1360-1402/host.css
+./hosts/fw-1360-1402/host.js
+./hosts/fw-1360-1402/cache.manifest
+./hosts/fw-unified-500-1402/index.html
+./hosts/fw-unified-500-1402/host.css
+./hosts/fw-unified-500-1402/host.js
+./hosts/fw-unified-500-1402/cache.manifest
 NETWORK:
 *
 FALLBACK:
