@@ -52,7 +52,7 @@
 </head>
 
 <body class="bg-gray-900 text-white">
-<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">فایل رسمی GoldHEN در بستهٔ میزبان قرار ندارد؛ اجرای خودکار تا افزودن فایل رسمی و سازگار غیرفعال است.</div>
+<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.</div>
     <main class="mainContainer">
         <section id="initial-screen" class="relative flex flex-col items-center justify-center min-h-screen p-6 transition-opacity duration-700
             opacity-100">
@@ -496,38 +496,11 @@
                 <h3 class="text-lg font-semibold mb-2" id="ghVer">GoldHEN Versions</h3>
                 <div class="radio-group space-y-2">
                     <label class="flex items-center text-white/80">
-                        <input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);">
-                        <p>GoldHEN v2.4b18.14 - </p>
+                        <input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);">
+                        <p>GoldHEN v2.4b18 (official) - </p>
                         <pre id="latestVer"> Latest</pre>
                     </label>
-                    <details>
-                        <summary>Other versions</summary>
-                        <label class="flex items-center text-white/80">
-                            <input type="radio" name="goldhen" value="GHv2.4b18.13"
-                                onchange="setGoldHENVer(this.value);">
-                            <p>GoldHEN v2.4b18.13</p>
-                        </label>
-                        <label class="flex items-center text-white/80">
-                            <input type="radio" name="goldhen" value="GHv2.4b18.12"
-                                onchange="setGoldHENVer(this.value);">
-                            <p>GoldHEN v2.4b18.12</p>
-                        </label>
-                        <label class="flex items-center text-white/80">
-                            <input type="radio" name="goldhen" value="GHv2.4b18.10"
-                                onchange="setGoldHENVer(this.value);">
-                            <p>GoldHEN v2.4b18.10</p>
-                        </label>
-                        <label class="flex items-center text-white/80">
-                            <input type="radio" name="goldhen" value="GHv2.4b18.9"
-                                onchange="setGoldHENVer(this.value);">
-                            <p>GoldHEN v2.4b18.9</p>
-                        </label>
-                        <label class="flex items-center text-white/80">
-                            <input type="radio" name="goldhen" value="GHv2.4b18.8"
-                                onchange="setGoldHENVer(this.value);">
-                            <p>GoldHEN v2.4b18.8</p>
-                        </label>
-                    </details>
+                    
                 </div>
             </div>
             <div id="chooseExploitChain" class="mb-4">
