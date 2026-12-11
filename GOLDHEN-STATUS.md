@@ -1,12 +1,13 @@
-# GoldHEN integration status
+# وضعیت یکپارچه‌سازی GoldHEN
 
-- Official GoldHEN GitHub release v2.4b18: prerelease, published 2024-10-28; the release notes list support through firmware 11.00.
-- Community beta v2.4b18.14: referenced by the GoldHEN Local Host maintainer as adding 14.02 support. Its 14.x kernel path is documented as not yet fully verified on physical hardware.
-- GoldHEN is closed-source. ZAND's original code is the launcher, firmware routing, cache lifecycle, diagnostics, and same-origin host UI; do not claim authorship of GoldHEN.
-- Do not enable a payload until source provenance, binary checksum, redistribution permission, exact firmware route, kernel offsets, cache manifest coverage, and PS4 hardware tests are recorded.
-- Current repository contains no GoldHEN binary or exploit chain. The interface is staged, and the execution control remains disabled.
+- فایل رسمی GoldHEN v2.4b18 در خروجی فعلی هر پنج مسیر محلی قرار دارد و از انتشار رسمی GoldHEN دریافت می‌شود.
+- فهرست سازگاری رسمی این نسخه: 5.05، 6.71، 6.72، 9.00، 9.60، 10.00، 10.01، 10.50، 10.70، 10.71 و 11.00.
+- در کد میزبان، گزینه GoldHEN برای فریمورهای خارج از این فهرست مخفی می‌شود. لانچر نیز اجرای خودکار را فقط در صورت شناسایی دقیق یک فریمور پشتیبانی‌شده فعال می‌کند.
+- GoldHEN متن‌بسته است؛ کد اختصاصی ZAND DIGITAL شامل لانچر، مسیریابی فریمور، چرخه کش، عیب‌یابی و رابط هم‌دامنه است. مالکیت یا نویسندگی GoldHEN به ZAND نسبت داده نمی‌شود.
+- وجود فایل payload و موفقیت GitHub Actions، اجرای exploit یا GoldHEN را روی کنسول واقعی ثابت نمی‌کند.
+- کش AppCache موتور برای هر فریمور جداست؛ پوسته اصلی و پنج صفحه انتخاب میزبان نیز با AppCache/Service Worker تا حد پشتیبانی مرورگر ذخیره می‌شوند.
+- وضعیت سخت‌افزاری: هنوز آزمایش نشده؛ نتیجه باید برای هر فریمور جداگانه ثبت شود.
 
-References:
-- Official releases: https://github.com/GoldHEN/GoldHEN/releases
-- Candidate local-host implementation and validation notes: https://github.com/patnawa/GoldhenPS4
-- The candidate host's own release notes mark 14.x offsets as not fully proven on hardware. Review those notes before considering that route.
+## مراجع
+- انتشار رسمی: https://github.com/GoldHEN/GoldHEN/releases/tag/2.4b18
+- موتور exploit متن‌باز: ArabPixel/WebKitty، commit df37e9510f569dd1ae0923be3226b85a724e9c1c، مجوز AGPL-3.0.
