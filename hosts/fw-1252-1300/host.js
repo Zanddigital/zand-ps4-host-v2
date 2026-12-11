@@ -14,12 +14,23 @@ async function openLocalHost(){
   if(!e.ok)throw Error('موتور محلی هنوز در انتشار سایت قرار نگرفته است.');
   let hasGoldhen=false;
   try{const g=await fetch(goldhen,{method:'HEAD',cache:'no-store'});hasGoldhen=g.ok;}catch(_){}
-  localStorage.setItem('autoJb',hasGoldhen?'true':'false');
+  let fwMatch=navigator.userAgent.match(/PlayStation 4\\/([0-9.]+)/);
+  if(!fwMatch){
+   const ua=navigator.userAgent,start=ua.indexOf('5.0 (')+19,end=ua.indexOf(') Apple');
+   if(start>18&&end>start)fwMatch=[null,ua.substring(start,end).replace('layStation 4/','').trim()];
+  }
+  const detectedFw=fwMatch?parseFloat(fwMatch[1]):NaN;
+  const supportedGoldhen=[5.05,6.71,6.72,9.00,9.60,10.00,10.01,10.50,10.70,10.71,11.00].some(v=>Math.abs(v-detectedFw)<0.001);
+  const autoGoldhen=hasGoldhen&&supportedGoldhen;
+  localStorage.setItem('autoJb',autoGoldhen?'true':'false');
   localStorage.setItem('autoJbTimer','0');
   if($('meter'))$('meter').style.width='100%';
-  if(hasGoldhen){
-   status('فایل رسمی GoldHEN v2.4b18 موجود است؛ انتخاب HEN سازگار با فریمور در موتور انجام می‌شود.');
-   log('[GOLDHEN] official v2.4b18 payload present; firmware compatibility gate applies');
+  if(autoGoldhen){
+   status('GoldHEN رسمی برای فریمور شناسایی‌شده سازگار است؛ اجرای خودکار فعال می‌شود.');
+   log('[GOLDHEN] official v2.4b18 present and exact firmware supported: '+detectedFw);
+  }else if(hasGoldhen){
+   status('فایل GoldHEN موجود است، اما فریمور شناسایی‌شده در فهرست پشتیبانی آن نیست؛ اجرای خودکار خاموش شد.');
+   log('[GOLDHEN] payload present but unsupported/unknown firmware: '+detectedFw);
   }else{
    status('فایل رسمی GoldHEN در مسیر محلی موجود نیست؛ اجرای خودکار متوقف شد.');
    log('[GOLDHEN] missing: engine/includes/payloads/HEN/goldhen_v2.4b18.bin');
