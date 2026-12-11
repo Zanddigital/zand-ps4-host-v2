@@ -3,6 +3,7 @@ CACHE MANIFEST
 # Generated on 2026-11-21
 
 CACHE:
+../../../includes/payloads/HEN/goldhen_v2.4b18.bin
 ../../../
 ../../../index.html
 ../../../exploit.html
