@@ -1,11 +1,12 @@
 CACHE MANIFEST
-# ZAND DIGITAL offline shell v1
+# ZAND DIGITAL offline shell v2
 CACHE:
 ./
 ./index.html
 ./style.css
 ./app.js
 ./manifest.webmanifest
+./sw.js
 NETWORK:
 *
 FALLBACK:
