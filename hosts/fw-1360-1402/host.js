@@ -14,7 +14,7 @@ async function openLocalHost(){
   if(!e.ok)throw Error('موتور محلی هنوز در انتشار سایت قرار نگرفته است.');
   let hasGoldhen=false;
   try{const g=await fetch(goldhen,{method:'HEAD',cache:'no-store'});hasGoldhen=g.ok;}catch(_){}
-  let fwMatch=navigator.userAgent.match(/PlayStation 4\\/([0-9.]+)/);
+  let fwMatch=navigator.userAgent.match(/PlayStation 4\/([0-9.]+)/);
   if(!fwMatch){
    const ua=navigator.userAgent,start=ua.indexOf('5.0 (')+19,end=ua.indexOf(') Apple');
    if(start>18&&end>start)fwMatch=[null,ua.substring(start,end).replace('layStation 4/','').trim()];
