@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const route='fw-1252-1300';
 const engine='./engine/index.html';
-const goldhen='./engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin';
+const goldhen='./engine/includes/payloads/HEN/goldhen_v2.4b18.bin';
 let started=false;
 const status=t=>{if($('launchStatus'))$('launchStatus').textContent=t;if($('status'))$('status').textContent=t;};
 const log=t=>{if($('debug'))$('debug').textContent+='\n'+t;};
@@ -18,11 +18,11 @@ async function openLocalHost(){
   localStorage.setItem('autoJbTimer','0');
   if($('meter'))$('meter').style.width='100%';
   if(hasGoldhen){
-   status('فایل GoldHEN محلی پیدا شد؛ میزبان فریمور باز و اجرای خودکار آغاز می‌شود.');
-   log('[GOLDHEN] local payload detected');
+   status('فایل رسمی GoldHEN v2.4b18 موجود است؛ انتخاب HEN سازگار با فریمور در موتور انجام می‌شود.');
+   log('[GOLDHEN] official v2.4b18 payload present; firmware compatibility gate applies');
   }else{
-   status('موتور Exploit محلی آماده است؛ فایل GoldHEN هنوز اضافه نشده، بنابراین اجرای خودکار تا افزودن آن متوقف می‌ماند.');
-   log('[GOLDHEN] missing: shared-payloads/goldhen_v2.4b18.14.bin');
+   status('فایل رسمی GoldHEN در مسیر محلی موجود نیست؛ اجرای خودکار متوقف شد.');
+   log('[GOLDHEN] missing: engine/includes/payloads/HEN/goldhen_v2.4b18.bin');
   }
   log('[ROUTE] '+route+' / 12.52–13.00');
   log('[ORIGIN] '+location.origin);
