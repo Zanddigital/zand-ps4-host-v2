@@ -844,7 +844,12 @@
     </script>
 <script>
 fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin', {method:'HEAD', cache:'no-store'})
-  .then(r => { if (r.ok) document.getElementById('zand-goldhen-warning')?.remove(); })
+  .then(r => {
+    if (!r.ok) {
+      var warning = document.getElementById('zand-goldhen-warning');
+      if (warning) warning.textContent = 'فایل رسمی GoldHEN در این میزبان پیدا نشد؛ اجرای خودکار غیرفعال است.';
+    }
+  })
   .catch(() => {});
 </script>
 </body>
