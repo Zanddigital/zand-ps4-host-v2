@@ -31,8 +31,8 @@
     <link rel="stylesheet" id="color-stylesheet" href="">
     <script>
         // Prevent "Theme Flash" by applying the href before the body renders
-        if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'true');
-        if (localStorage.getItem('autoJbTimer') === null) localStorage.setItem('autoJbTimer', '3');
+        if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');
+        localStorage.setItem('autoJbTimer', '0');
         var savedTheme = localStorage.getItem('theme') || "index";
         var savedColor = localStorage.getItem('color') || "default";
         if (savedTheme) {
@@ -52,7 +52,7 @@
 </head>
 
 <body class="bg-gray-900 text-white">
-<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">GoldHEN متناسب با فریمور انتخاب می‌شود: نسخه 2.4b18.12 برای 13.02، 13.04 و 13.50؛ نسخه 2.4b18 برای فریمورهای قدیمی‌ترِ پشتیبانی‌شده. اجرای واقعی روی کنسول نیازمند تست سخت‌افزاری است.</div>
+<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.</div>
     <main class="mainContainer">
         <section id="initial-screen" class="relative flex flex-col items-center justify-center min-h-screen p-6 transition-opacity duration-700
             opacity-100">
@@ -497,13 +497,10 @@
                 <div class="radio-group space-y-2">
                     <label class="flex items-center text-white/80">
                         <input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);">
-                        <p>GoldHEN v2.4b18 (older supported firmware)</p>
+                        <p>GoldHEN v2.4b18 (official) - </p>
                         <pre id="latestVer"> Latest</pre>
                     </label>
-                    <label class="flex items-center text-white/80">
-                        <input type="radio" name="goldhen" value="GHv2.4b18.12" onchange="setGoldHENVer(this.value);">
-                        <p>GoldHEN v2.4b18.12 (13.02 / 13.04 / 13.50)</p>
-                    </label>
+                    
                 </div>
             </div>
             <div id="chooseExploitChain" class="mb-4">
@@ -846,11 +843,11 @@
         });
     </script>
 <script>
-fetch('./includes/payloads/HEN/goldhen_v2.4b18.12.bin', {method:'HEAD', cache:'no-store'})
+fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin', {method:'HEAD', cache:'no-store'})
   .then(r => {
     if (!r.ok) {
       var warning = document.getElementById('zand-goldhen-warning');
-      if (warning) warning.textContent = 'فایل GoldHEN نسخه 2.4b18.12 در میزبان پیدا نشد؛ برای فریمور 13.02 اجرا نکنید.';
+      if (warning) warning.textContent = 'فایل رسمی GoldHEN در این میزبان پیدا نشد؛ اجرای خودکار غیرفعال است.';
     }
   })
   .catch(() => {});

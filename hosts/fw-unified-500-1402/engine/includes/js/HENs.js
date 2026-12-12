@@ -1,29 +1,18 @@
 var GOLDHEN_VERSIONS = {
-    'GHv2.4b18': 'goldhen_v2.4b18.bin',
-    'GHv2.4b18.12': 'goldhen_v2.4b18.12.bin'
+    'GHv2.4b18': 'goldhen_v2.4b18.bin'
 };
 var GOLDHEN_DEFAULT = 'GHv2.4b18';
-var GOLDHEN_LEGACY_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
-var GOLDHEN_1312_FW = [13.02, 13.04, 13.50];
+var GOLDHEN_SUPPORTED_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
 var HEN_BASE_PATH = './includes/payloads/HEN/';
 var DEFAULT_HEN = "GoldHEN";
 
-function fwInList(fw, list) {
-    var n = Number(parseFloat(fw));
-    return list.some(function (v) { return Math.abs(v - n) < 0.001; });
-}
-function getGoldHENDefaultForFirmware(fw) {
-    return fwInList(fw, GOLDHEN_1312_FW) ? 'GHv2.4b18.12' : GOLDHEN_DEFAULT;
-}
 function isGoldHENFirmwareSupported(fw) {
-    return fwInList(fw, GOLDHEN_LEGACY_FW) || fwInList(fw, GOLDHEN_1312_FW);
+    var n = Number(parseFloat(fw));
+    return GOLDHEN_SUPPORTED_FW.some(function (v) { return Math.abs(v - n) < 0.001; });
 }
 function GoldHEN() {
-    var fw = getPs4FwVersion();
-    var preferred = getGoldHENDefaultForFirmware(fw);
-    var version = storage.getString('GHVer', preferred);
-    if (!isGoldHENVersionAllowed(version)) version = preferred;
-    storage.set('GHVer', version);
+    var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+    if (!GOLDHEN_VERSIONS[version]) version = GOLDHEN_DEFAULT;
     storage.session.set('payload_path', HEN_BASE_PATH + GOLDHEN_VERSIONS[version]);
 }
 function PS4HEN() {
@@ -40,23 +29,18 @@ function chooseHEN() {
     else GoldHEN();
 }
 function isGoldHENVersionAllowed(version) {
-    var fw = getPs4FwVersion();
-    if (version === 'GHv2.4b18.12') return fwInList(fw, GOLDHEN_1312_FW);
-    if (version === 'GHv2.4b18') return fwInList(fw, GOLDHEN_LEGACY_FW);
-    return false;
+    return version === GOLDHEN_DEFAULT && isGoldHENFirmwareSupported(getPs4FwVersion());
 }
 function setGoldHENVer(value) {
     if (!isGoldHENVersionAllowed(value)) {
         alert(window.lang.unsupportedFirmware + user.ps4Fw);
-        value = getGoldHENDefaultForFirmware(getPs4FwVersion());
+        value = GOLDHEN_DEFAULT;
     }
     storage.set('GHVer', value);
-    chooseHEN();
 }
 function loadGoldHENVer() {
-    var version = storage.getString('GHVer', getGoldHENDefaultForFirmware(getPs4FwVersion()));
-    if (!isGoldHENVersionAllowed(version)) version = getGoldHENDefaultForFirmware(getPs4FwVersion());
-    storage.set('GHVer', version);
+    var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+    if (!GOLDHEN_VERSIONS[version]) version = GOLDHEN_DEFAULT;
     var radio = document.querySelector('input[name="goldhen"][value="' + version + '"]');
     if (radio) radio.checked = true;
 }
@@ -69,16 +53,11 @@ function saveJbFlavor(name, value) {
     chooseHEN();
 }
 function loadJbFlavor() {
-    var fw = getPs4FwVersion();
-    var forceGoldHEN = fwInList(fw, GOLDHEN_1312_FW);
-    var flavor = forceGoldHEN ? 'GoldHEN' : (user.currentJbFlavor || DEFAULT_HEN);
-    user.currentJbFlavor = flavor;
-    if (forceGoldHEN) storage.set('jailbreakFlavor', 'GoldHEN');
+    var flavor = user.currentJbFlavor || DEFAULT_HEN;
     ['hen', 'hen2'].forEach(function (name) {
         var radio = document.querySelector('input[name="' + name + '"][value="' + flavor + '"]');
         if (radio) radio.checked = true;
     });
-    chooseHEN();
 }
 function updateHenFlavorVisibility(fwVersion) {
     var fw = parseFloat(fwVersion);
