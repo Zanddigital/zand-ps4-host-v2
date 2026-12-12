@@ -31,7 +31,8 @@
     <link rel="stylesheet" id="color-stylesheet" href="">
     <script>
         // Prevent "Theme Flash" by applying the href before the body renders
-        if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');
+        if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');
+        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');
         localStorage.setItem('autoJbTimer', '0');
         var savedTheme = localStorage.getItem('theme') || "index";
         var savedColor = localStorage.getItem('color') || "default";
@@ -52,7 +53,7 @@
 </head>
 
 <body class="bg-gray-900 text-white">
-<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.</div>
+<div id="zand-goldhen-warning" style="margin:12px;padding:14px;border:1px solid #9a6b2b;border-radius:10px;background:#21190d;color:#ffe0a6;font:14px/1.9 Tahoma,Arial,sans-serif;text-align:center;direction:rtl">GoldHEN در این میزبان برای فریمورهای رسمی پشتیبانی‌شده تا 11.00 و از شاخه Relapse با payload محلی 2.4b18.12 برای 13.02، 13.50 و 13.52 فعال می‌شود. در نسخه‌های دیگر اجرای خودکار GoldHEN غیرفعال است.</div>
     <main class="mainContainer">
         <section id="initial-screen" class="relative flex flex-col items-center justify-center min-h-screen p-6 transition-opacity duration-700
             opacity-100">
