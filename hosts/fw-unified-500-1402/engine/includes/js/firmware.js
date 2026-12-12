@@ -192,11 +192,6 @@ function getDefaultChain(fw) {
     var fwNum = parseFloat(fw);
     if (isNaN(fwNum)) return null;
 
-    // Firmware 13.02-13.52 uses the Relapse chain paired with the matching GoldHEN payload.
-    if (fwNum >= 13.02 && fwNum <= 13.52) {
-        return EXPLOIT_CHAINS.RELAPSE;
-    }
-
     // Check specific preferred ranges
     for (var i = 0; i < FIRMWARE_RANGES.length; i++) {
         var exploit = FIRMWARE_RANGES[i];
