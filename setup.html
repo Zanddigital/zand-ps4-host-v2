@@ -41,7 +41,7 @@ var routes={
  "1360":{path:"hosts/fw-1360-1402/engine",fw:"13.60 تا 14.02",engine:"WebKitty / Afterglow",payload:"GoldHEN نیازمند بررسی نسخه دقیق",detail:"GoldHEN برای این بازه در تنظیمات فعلی تأیید نشده است."},
  "unified":{path:"hosts/fw-unified-500-1402/engine",fw:"5.00 تا 14.02",engine:"میزبان یکپارچه ZAND",payload:"GoldHEN متناسب با فریمور",detail:"در فریمور 13.02 از شاخه Relapse و payload محلی GoldHEN استفاده می‌شود؛ سایر نسخه‌ها طبق فهرست سازگاری همان موتور بررسی می‌شوند."}
 };
-var params=new URLSearchParams(location.search),key=params.get("route"),route=routes[key];
+var match=location.search.match(/[?&]route=([a-z0-9-]+)/i),key=match?match[1]:null,route=routes[key];
 if(!route){document.getElementById("status").textContent="مسیر فریمور معتبر نیست.";document.getElementById("start").disabled=true;return;}
 document.getElementById("title").textContent="نصب کش میزبان "+route.fw;
 document.getElementById("firmware").textContent=route.fw;
