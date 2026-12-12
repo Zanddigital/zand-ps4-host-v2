@@ -310,6 +310,15 @@ jobs:
           )
           firmware.write_text(s, encoding="utf-8")
 
+          checkfw = root / "includes/js/checkFw.js"
+          s = checkfw.read_text(encoding="utf-8")
+          s = s.replace(
+              "    // Check if selected chain is supported",
+              "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\\n    }\\n\\n    // Check if selected chain is supported",
+              1
+          )
+          checkfw.write_text(s, encoding="utf-8")
+
           manifest = root / "includes/caches/manifest/1302-1352.manifest"
           if manifest.exists():
               s = manifest.read_text(encoding="utf-8")
