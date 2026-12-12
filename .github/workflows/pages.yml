@@ -267,7 +267,7 @@ jobs:
           )
           html = html.replace(
               '<div id="zand-goldhen-warning"',
-              '<a href="../../../index.html?choose=1" style="position:fixed;top:8px;left:8px;z-index:10001;padding:9px 12px;border:1px solid #71869a;border-radius:8px;background:#102234;color:#fff;text-decoration:none;font:12px Tahoma">انتخاب فریمور دیگر</a>\\n<div id="zand-goldhen-warning"',
+              '<a href="../../../index.html?choose=1" style="position:fixed;top:8px;left:8px;z-index:10001;padding:9px 12px;border:1px solid #71869a;border-radius:8px;background:#102234;color:#fff;text-decoration:none;font:12px Tahoma">انتخاب فریمور دیگر</a>\n<div id="zand-goldhen-warning"',
               1
           )
           index.write_text(html, encoding="utf-8")
