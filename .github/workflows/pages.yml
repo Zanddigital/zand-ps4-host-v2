@@ -259,7 +259,7 @@ jobs:
           html = index.read_text(encoding="utf-8")
           html = html.replace(
               "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
-              "if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');\\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
+              "if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
           )
           html = html.replace(
               "GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.",
@@ -271,41 +271,41 @@ jobs:
           s = hens.read_text(encoding="utf-8")
           s = s.replace(
               "'GHv2.4b18': 'goldhen_v2.4b18.bin'",
-              "'GHv2.4b18': 'goldhen_v2.4b18.bin',\\n    'GHv2.4b18.12': 'goldhen_v2.4b18.12.bin'"
+              "'GHv2.4b18': 'goldhen_v2.4b18.bin',\n    'GHv2.4b18.12': 'goldhen_v2.4b18.12.bin'"
           )
           s = s.replace(
               "10.70, 10.71, 11.00];",
               "10.70, 10.71, 11.00, 13.02, 13.50, 13.52];"
           )
           s = re.sub(
-              r"function GoldHEN\\(\\) \\{\\s*var version = storage.getString\\('GHVer', GOLDHEN_DEFAULT\\);",
-              "function GoldHEN() {\\n    var fw = parseFloat(getPs4FwVersion());\\n    var version = (fw === 13.02 || fw === 13.50 || fw === 13.52) ? 'GHv2.4b18.12' : storage.getString('GHVer', GOLDHEN_DEFAULT);",
+              r"function GoldHEN\(\) \{\s*var version = storage.getString\('GHVer', GOLDHEN_DEFAULT\);",
+              "function GoldHEN() {\n    var fw = parseFloat(getPs4FwVersion());\n    var version = (fw === 13.02 || fw === 13.50 || fw === 13.52) ? 'GHv2.4b18.12' : storage.getString('GHVer', GOLDHEN_DEFAULT);",
               s,
               count=1
           )
           s = s.replace(
-              "    if (hideGold) {\\n        var inputs",
-              "    if (!hideGold) {\\n        user.currentJbFlavor = 'GoldHEN';\\n        storage.set('jailbreakFlavor', 'GoldHEN');\\n        GoldHEN();\\n    }\\n    if (hideGold) {\\n        storage.set('autoJb', false);\\n        var inputs"
+              "    if (hideGold) {\n        var inputs",
+              "    if (!hideGold) {\n        user.currentJbFlavor = 'GoldHEN';\n        storage.set('jailbreakFlavor', 'GoldHEN');\n        GoldHEN();\n    }\n    if (hideGold) {\n        storage.set('autoJb', false);\n        var inputs"
           )
           hens.write_text(s, encoding="utf-8")
 
           firmware = root / "includes/js/firmware.js"
           s = firmware.read_text(encoding="utf-8")
           s = re.sub(
-              r"(label:\\s*'Slopkit Relapse',\\s*min:\\s*12\\.50,\\s*max:\\s*13\\.52,\\s*)isDefault:\\s*false,",
-              r"\\1isDefault:   true,\\n        prefMin:     12.50,\\n        prefMax:     13.52,",
+              r"(label:\s*'Slopkit Relapse',\s*min:\s*12\.50,\s*max:\s*13\.52,\s*)isDefault:\s*false,",
+              r"\1isDefault:   true,\n        prefMin:     12.50,\n        prefMax:     13.52,",
               s,
               count=1
           )
           s = re.sub(
-              r"(label:\\s*'Wobkot Afterglow',[\\s\\S]*?prefMin:\\s*)10\\.00,",
-              r"\\1 13.60,",
+              r"(label:\s*'Wobkot Afterglow',[\s\S]*?prefMin:\s*)10\.00,",
+              r"\1 13.60,",
               s,
               count=1
           )
           s = s.replace(
               "    // Check if selected chain is supported",
-              "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\\n    }\\n\\n    // Check if selected chain is supported",
+              "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\n    }\n\n    // Check if selected chain is supported",
               1
           )
           firmware.write_text(s, encoding="utf-8")
@@ -316,8 +316,8 @@ jobs:
               s = s.replace("# v4", "# v5")
               if "goldhen_v2.4b18.12.bin" not in s:
                   s = s.replace(
-                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\\n",
-                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\\n../../../includes/payloads/HEN/goldhen_v2.4b18.12.bin\\n",
+                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n",
+                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n../../../includes/payloads/HEN/goldhen_v2.4b18.12.bin\n",
                       1
                   )
               manifest.write_text(s, encoding="utf-8")
@@ -325,10 +325,10 @@ jobs:
           notice = root / "ZAND-VENDOR-NOTICE.md"
           if notice.exists():
               notice.write_text(
-                  "# ZAND DIGITAL — Local exploit engine\\n\\n"
-                  "This folder vendors ArabPixel/WebKitty at commit df37e9510f569dd1ae0923be3226b85a724e9c1c.\\n"
-                  "Upstream license: GNU AGPL-3.0. The upstream LICENSE and README are retained.\\n"
-                  "ZAND-specific firmware routing and GoldHEN selection are applied after vendor sync.\\n",
+                  "# ZAND DIGITAL — Local exploit engine\n\n"
+                  "This folder vendors ArabPixel/WebKitty at commit df37e9510f569dd1ae0923be3226b85a724e9c1c.\n"
+                  "Upstream license: GNU AGPL-3.0. The upstream LICENSE and README are retained.\n"
+                  "ZAND-specific firmware routing and GoldHEN selection are applied after vendor sync.\n",
                   encoding="utf-8"
               )
 
