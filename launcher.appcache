@@ -3,6 +3,7 @@ CACHE MANIFEST
 CACHE:
 ./
 ./index.html
+setup.html
 ./style.css
 ./app.js
 ./manifest.webmanifest
