@@ -1,0 +1,11 @@
+CACHE MANIFEST
+# ZAND DIGITAL fw-unified-500-1402 GoldHEN route v2
+CACHE:
+./
+./index.html
+./host.css
+./host.js
+NETWORK:
+*
+FALLBACK:
+/ ./index.html
