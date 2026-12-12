@@ -3,7 +3,7 @@ var lastScrollY = 0;
 var lastSection = "initial";           // For custom snap scroll on the PS4
 var projectName = "ZAND DIGITAL";
 var hideUnsupportedPayloads = false;
-var defaultAutoJbTimer = 3;
+var defaultAutoJbTimer = 0;
 var reloadAfterJb = true;
 var commonMax = 14.04;                 // max supported paylaods
 
