@@ -41,15 +41,7 @@ async function openLocalHost(){
   setTimeout(()=>{location.href=engine;},350);
  }catch(e){started=false;status(e.message);log('[START ERROR] '+e.message);}
 }
-async function begin(){
- let left=3;const counter=$('countdown');
- if(counter)counter.textContent='3';
- const timer=setInterval(()=>{
-  left--;
-  if(counter)counter.textContent=left>0?String(left):'شروع';
-  if(left<=0){clearInterval(timer);openLocalHost();}
- },1000);
-}
+function begin(){ status('برای شروع، دکمه ورود به میزبان را انتخاب کنید؛ شمارش معکوس خودکار حذف شده است.'); }
 $('launchBtn')?.addEventListener('click',openLocalHost);
 $('cacheBtn')?.addEventListener('click',openLocalHost);
 $('debugBtn')?.addEventListener('click',async()=>{
@@ -61,5 +53,5 @@ $('debugBtn')?.addEventListener('click',async()=>{
   log('[DEBUG] GoldHEN: '+(g.ok?'available':'missing'));
  }catch(e){log('[DEBUG] '+e.message);}
 });
-window.addEventListener('load',()=>setTimeout(begin,200));
+window.addEventListener('load',begin);
 })();
