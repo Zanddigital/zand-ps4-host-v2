@@ -1,8 +1,9 @@
 var GOLDHEN_VERSIONS = {
-    'GHv2.4b18': 'goldhen_v2.4b18.bin'
+    'GHv2.4b18': 'goldhen_v2.4b18.bin',
+    'GHv2.4b18.12': 'goldhen_v2.4b18.12.bin'
 };
 var GOLDHEN_DEFAULT = 'GHv2.4b18';
-var GOLDHEN_SUPPORTED_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
+var GOLDHEN_SUPPORTED_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00, 13.02, 13.50, 13.52];
 var HEN_BASE_PATH = './includes/payloads/HEN/';
 var DEFAULT_HEN = "GoldHEN";
 
@@ -11,7 +12,8 @@ function isGoldHENFirmwareSupported(fw) {
     return GOLDHEN_SUPPORTED_FW.some(function (v) { return Math.abs(v - n) < 0.001; });
 }
 function GoldHEN() {
-    var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+    var fw = parseFloat(getPs4FwVersion());
+    var version = (fw === 13.02 || fw === 13.50 || fw === 13.52) ? 'GHv2.4b18.12' : storage.getString('GHVer', GOLDHEN_DEFAULT);
     if (!GOLDHEN_VERSIONS[version]) version = GOLDHEN_DEFAULT;
     storage.session.set('payload_path', HEN_BASE_PATH + GOLDHEN_VERSIONS[version]);
 }
@@ -77,7 +79,13 @@ function updateHenFlavorVisibility(fwVersion) {
         var el = document.getElementById(id);
         if (el) toggleVisibility(id, !hidePS4);
     });
+    if (!hideGold) {
+        user.currentJbFlavor = 'GoldHEN';
+        storage.set('jailbreakFlavor', 'GoldHEN');
+        GoldHEN();
+    }
     if (hideGold) {
+        storage.set('autoJb', false);
         var inputs = document.querySelectorAll('input[name="hen"][value="PS4HEN"], input[name="hen2"][value="PS4HEN"]');
         for (var i = 0; i < inputs.length; i++) inputs[i].checked = true;
         user.currentJbFlavor = 'PS4HEN';
