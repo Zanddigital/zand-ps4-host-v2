@@ -15,5 +15,14 @@
 <a class="fw" href="./setup.html?route=1360"><strong>13.60 – 14.02</strong><small>میزبان مستقل</small></a>
 <a class="fw" href="./setup.html?route=unified"><strong>5.00 – 14.02</strong><small>میزبان یکپارچه</small></a>
 </div><p class="notice warning">موتور exploit و فایل‌های موردنیاز هر مسیر به‌صورت محلی میزبانی می‌شوند. در مسیر یکپارچه، GoldHEN v2.4b18 برای فریمورهای سازگار تا 11.00 و GoldHEN v2.4b18.12 برای 13.02، 13.04 و 13.50 به‌صورت محلی انتخاب می‌شود. اجرای exploit و کش آفلاین هنوز باید روی کنسول واقعی آزمایش شوند.</p></section>
-<section class="status-panel"><div><span class="dot"></span><strong>وضعیت پروژه</strong></div><p>هر مسیر پس از تأیید شما کش همان فریمور را نصب می‌کند؛ سپس صفحه اطلاعات و اجرای میزبان همان نسخه باز می‌شود.</p></section></main>
+<section class="status-panel"><div><span class="dot"></span><strong>وضعیت پروژه</strong></div><p>هر مسیر پس از تأیید شما کش همان فریمور را نصب می‌کند؛ سپس صفحه اطلاعات و اجرای میزبان همان نسخه باز می‌شود.</p></section></main><script>
+(function(){
+ var choose=/[?&]choose=1(?:&|$)/.test(location.search);
+ if(choose){localStorage.setItem('zandAutoLaunch','false');return;}
+ if(/PlayStation 4/i.test(navigator.userAgent) && localStorage.getItem('zandAutoLaunch')==='true'){
+  var path=localStorage.getItem('zandLastEngine');
+  if(path){location.replace('./'+path+'/index.html');}
+ }
+})();
+</script>
 <footer><div class="footer-brand">ZAND DIGITAL <span>GAME TECH</span></div><p>سنندج، خیابان فردوسی، پشت پاساژ آشنا، پاساژ خالص، طبقه بالا، واحد ۴۱</p><p>۰۹۱۸۷۸۳۹۵۳۰　·　Instagram: zand_digital</p><small>نسخه آزمایشی مستقل · پیش از استفاده آفلاین، کش همان فریمور را یک‌بار آنلاین تکمیل کنید.</small></footer></div><script>if('serviceWorker' in navigator && location.protocol === 'https:'){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script></body></html>
