@@ -272,6 +272,16 @@ jobs:
           )
           index.write_text(html, encoding="utf-8")
 
+          # GoldHEN v2.4b18 is verified for these two firmware routes.
+          for rel in ("hosts/fw-900/engine/index.html", "hosts/fw-1000-1100/engine/index.html"):
+              page = Path(rel)
+              source = page.read_text(encoding="utf-8")
+              source = source.replace(
+                  "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
+                  "if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
+              )
+              page.write_text(source, encoding="utf-8")
+
           hens = root / "includes/js/HENs.js"
           s = hens.read_text(encoding="utf-8")
           s = s.replace(
