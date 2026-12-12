@@ -50,9 +50,10 @@ document.getElementById("payload").textContent=route.payload;
 document.getElementById("detail").textContent=route.detail;
 document.getElementById("start").addEventListener("click",function(){
  var button=this;button.disabled=true;document.getElementById("cancel").disabled=true;
+ if(/PlayStation 4/i.test(navigator.userAgent)){localStorage.setItem("zandLastEngine",route.path);localStorage.setItem("zandAutoLaunch","true");}
  document.getElementById("status").textContent="در حال باز کردن نصب‌کننده کش مخصوص این مسیر…";
  location.href="./"+route.path+"/cache.html";
 });
-document.getElementById("cancel").addEventListener("click",function(){location.href="./index.html";});
+document.getElementById("cancel").addEventListener("click",function(){location.href="./index.html?choose=1";});
 })();
 </script></body></html>
