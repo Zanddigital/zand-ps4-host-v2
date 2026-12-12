@@ -79,6 +79,12 @@ function updateHenFlavorVisibility(fwVersion) {
         var el = document.getElementById(id);
         if (el) toggleVisibility(id, !hidePS4);
     });
+    if (!hideGold) {
+        // Force GoldHEN on supported firmware, including the Relapse-specific 13.02/13.50/13.52 build.
+        user.currentJbFlavor = 'GoldHEN';
+        storage.set('jailbreakFlavor', 'GoldHEN');
+        GoldHEN();
+    }
     if (hideGold) {
         // Never auto-run a non-GoldHEN fallback when the selected firmware has no verified GoldHEN payload.
         storage.set('autoJb', false);
