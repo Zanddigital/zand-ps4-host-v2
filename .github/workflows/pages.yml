@@ -304,7 +304,7 @@ jobs:
               count=1
           )
           s = s.replace(
-              "    // Check if selected chain is supported",
+              "    // Check if selected exploit chain is supported",
               "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\n    }\n\n    // Check if selected chain is supported",
               1
           )
@@ -313,7 +313,7 @@ jobs:
           checkfw = root / "includes/js/checkFw.js"
           s = checkfw.read_text(encoding="utf-8")
           s = s.replace(
-              "    // Check if selected chain is supported",
+              "    // Check if selected exploit chain is supported",
               "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\n    }\n\n    // Check if selected chain is supported",
               1
           )
@@ -345,6 +345,7 @@ jobs:
 
           node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
