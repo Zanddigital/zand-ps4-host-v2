@@ -31,8 +31,7 @@
     <link rel="stylesheet" id="color-stylesheet" href="">
     <script>
         // Prevent "Theme Flash" by applying the href before the body renders
-        if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');
-        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');
+        if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');
         localStorage.setItem('autoJbTimer', '0');
         var savedTheme = localStorage.getItem('theme') || "index";
         var savedColor = localStorage.getItem('color') || "default";

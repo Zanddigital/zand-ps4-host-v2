@@ -1,10 +1,9 @@
 CACHE MANIFEST
-# v5
+# v4
 # Generated on 2026-12-09
 
 CACHE:
 ../../../includes/payloads/HEN/goldhen_v2.4b18.bin
-../../../includes/payloads/HEN/goldhen_v2.4b18.12.bin
 ../../../
 ../../../index.html
 ../../../exploit.html
