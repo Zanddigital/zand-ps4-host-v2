@@ -90,7 +90,9 @@ var FIRMWARE_RANGES = [
         label:       'Slopkit Relapse',
         min:         12.50,
         max:         13.52,
-        isDefault:   false,
+        isDefault:   true,
+        prefMin:     12.50,
+        prefMax:     13.52,
     },
     {
         id:          EXPLOIT_CHAINS.SLOPKIT_AFTERGLOW,
@@ -112,7 +114,7 @@ var FIRMWARE_RANGES = [
         min:         9.00,
         max:         14.02,
         isDefault:   true,
-        prefMin:     10.00,
+        prefMin:     13.60,
         prefMax:     14.02
     }
 ];
