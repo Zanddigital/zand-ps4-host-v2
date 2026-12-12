@@ -171,7 +171,13 @@ function updateExploitChainVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
 
-    // Check if selected exploit chain is supported
+    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.
+    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
+        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
+    }
+
+    // Check if selected chain is supported
     if (!isChainSupported(user.exploitChain, fwNum)) {
         user.exploitChain = getDefaultChain(fwNum);
         if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
