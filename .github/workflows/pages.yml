@@ -248,8 +248,8 @@ jobs:
               if route_manifest.exists():
                   s = route_manifest.read_text(encoding="utf-8")
                   s = re.sub(
-                      r"^CACHE MANIFEST\\n#[^\\n]*",
-                      "CACHE MANIFEST\\n# ZAND Wobkot chain routing v1 2026-12-14",
+                      r"^CACHE MANIFEST\n#[^\n]*",
+                      "CACHE MANIFEST\n# ZAND Wobkot chain routing v1 2026-12-14",
                       s,
                       count=1
                   )
