@@ -39,7 +39,8 @@ var routes={
  "1000":{path:"hosts/fw-1000-1100/engine",fw:"10.00 تا 11.00",engine:"WebKitty / CSSFontFace",payload:"GoldHEN 2.4b18",detail:"GoldHEN رسمی برای نسخه‌های مشخص‌شده تا 11.00 پشتیبانی دارد."},
  "1252":{path:"hosts/fw-1252-1300/engine",fw:"12.52 تا 13.00",engine:"WebKitty / SlopKit",payload:"GoldHEN نیازمند بررسی نسخه دقیق",detail:"قبل از اجرای payload باید پشتیبانی نسخه دقیق فریمور تأیید شود؛ این صفحه اجرای HEN جایگزین را به‌عنوان GoldHEN معرفی نمی‌کند."},
  "1360":{path:"hosts/fw-1360-1402/engine",fw:"13.60 تا 14.02",engine:"WebKitty / Afterglow",payload:"GoldHEN نیازمند بررسی نسخه دقیق",detail:"GoldHEN برای این بازه در تنظیمات فعلی تأیید نشده است."},
- "unified":{path:"hosts/fw-unified-500-1402/engine",fw:"5.00 تا 14.02",engine:"میزبان یکپارچه ZAND",payload:"GoldHEN متناسب با فریمور",detail:"در فریمور 13.02 از شاخه Relapse و payload محلی GoldHEN استفاده می‌شود؛ سایر نسخه‌ها طبق فهرست سازگاری همان موتور بررسی می‌شوند."}
+ "unified":{path:"hosts/fw-unified-500-1402/engine",fw:"5.00 تا 14.02",engine:"میزبان یکپارچه ZAND",payload:"GoldHEN متناسب با فریمور",detail:"در فریمور 13.02 از شاخه Relapse و payload محلی GoldHEN استفاده می‌شود؛ سایر نسخه‌ها طبق فهرست سازگاری همان موتور بررسی می‌شوند."},
+ "wobkot":{path:"hosts/fw-unified-500-1402/engine",fw:"9.00 تا 14.02",engine:"Wobkot + Lapse / Afterglow",payload:"GoldHEN 2.4b18.14 متناسب با فریمور",detail:"در این مسیر، Wobkot برای فریمورهای 9.00 تا 11.52 با شاخه Lapse و از 12.00 تا 14.02 با شاخه Afterglow انتخاب می‌شود. نسخه GoldHEN سازگار با فریمور بارگذاری خواهد شد."}
 };
 var match=location.search.match(/[?&]route=([a-z0-9-]+)/i),key=match?match[1]:null,route=routes[key];
 if(!route){document.getElementById("status").textContent="مسیر فریمور معتبر نیست.";document.getElementById("start").disabled=true;return;}
@@ -50,6 +51,7 @@ document.getElementById("lastUpdated").textContent="۱۴۰۵/۰۹/۲۲";
 document.getElementById("detail").textContent=route.detail;
 document.getElementById("start").addEventListener("click",function(){
  var button=this;button.disabled=true;document.getElementById("cancel").disabled=true;
+ if(key==="wobkot"){localStorage.setItem("zandWobkotMode","true");localStorage.removeItem("exploitChain");}else{if(localStorage.getItem("zandWobkotMode")==="true")localStorage.removeItem("exploitChain");localStorage.removeItem("zandWobkotMode");}
  if(/PlayStation 4/i.test(navigator.userAgent)){localStorage.setItem("zandLastEngine",route.path);localStorage.setItem("zandAutoLaunch","true");}
  document.getElementById("status").textContent="در حال باز کردن نصب‌کننده کش مخصوص این مسیر…";
  location.href="./"+route.path+"/cache.html";
