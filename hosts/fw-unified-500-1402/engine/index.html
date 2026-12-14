@@ -50,11 +50,20 @@
         // ZAND: runtime stays on this origin; no third-party host redirect.
 
     </script>
+
+<style id="zand-ui-readability-adjustments">
+/* ZAND DIGITAL: enlarge the three safety notes and compact the exploit/debug command output field. */
+#zand-goldhen-warning { padding:20px 22px !important; font-size:18px !important; line-height:2.15 !important; }
+#zand-goldhen-warning strong { font-size:20px !important; }
+#zand-goldhen-warning li { margin:9px 0 !important; }
+#DebugConsole { flex:0 1 30% !important; height:30% !important; max-height:30% !important; min-height:88px !important; }
+@media (max-width:708px) { #DebugConsole { flex-basis:26% !important; height:26% !important; max-height:26% !important; min-height:76px !important; } }
+</style>
 </head>
 
 <body class="bg-gray-900 text-white">
 <a href="../../../index.html?choose=1" style="position:fixed;top:8px;left:8px;z-index:10001;padding:9px 12px;border:1px solid #71869a;border-radius:8px;background:#102234;color:#fff;text-decoration:none;font:12px Tahoma">انتخاب فریمور دیگر</a>
-<div id="zand-goldhen-warning" style="margin:12px;padding:16px 18px;border:1px solid #3b6685;border-radius:12px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;font:14px/2 Tahoma,Arial,sans-serif;text-align:right;direction:rtl"><strong style="display:block;color:#8fd3ff;font-size:15px;margin-bottom:8px">اطلاعیه مهم میزبان ZAND DIGITAL</strong><ul style="margin:0;padding:0 20px 0 0"><li style="margin:5px 0">درصورتی که با خطا مواجه شدید، دوباره تلاش نکنید؛ فقط کنسول را ری‌استارت کنید و سپس دوباره تلاش کنید.</li><li style="margin:5px 0">این هاست در فریمورهای ۵.۰۰ تا ۱۴.۰۲ هیچ نیازی به فلش ندارند.</li><li style="margin:5px 0">در فریمورهای سازگار، GoldHEN پس از چند ثانیه به‌صورت خودکار بارگذاری می‌شود.</li></ul></div>
+<div id="zand-goldhen-warning" style="margin:12px;padding:20px 22px;border:1px solid #3b6685;border-radius:12px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;font:18px/2.15 Tahoma,Arial,sans-serif;text-align:right;direction:rtl"><strong style="display:block;color:#8fd3ff;font-size:20px;margin-bottom:10px">اطلاعیه مهم میزبان ZAND DIGITAL</strong><ul style="margin:0;padding:0 20px 0 0"><li style="margin:9px 0">درصورتی که با خطا مواجه شدید، دوباره تلاش نکنید؛ فقط کنسول را ری‌استارت کنید و سپس دوباره تلاش کنید.</li><li style="margin:5px 0">این هاست در فریمورهای ۵.۰۰ تا ۱۴.۰۲ هیچ نیازی به فلش ندارند.</li><li style="margin:5px 0">در فریمورهای سازگار، GoldHEN پس از چند ثانیه به‌صورت خودکار بارگذاری می‌شود.</li></ul></div>
     <main class="mainContainer">
         <section id="initial-screen" class="relative flex flex-col items-center justify-center min-h-screen p-6 transition-opacity duration-700
             opacity-100">
