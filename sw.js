@@ -1,4 +1,4 @@
-const CACHE_PREFIX='zand-ps4-shell-v4';
+const CACHE_PREFIX='zand-ps4-shell-v5';
 const FILES=[
  './','./index.html','./style.css','./app.js','./manifest.webmanifest','./launcher.appcache',
  './hosts/fw-900/index.html','./hosts/fw-900/host.css','./hosts/fw-900/host.js','./hosts/fw-900/cache.manifest',
