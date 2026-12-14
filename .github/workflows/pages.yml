@@ -242,6 +242,19 @@ jobs:
                   s = re.sub(r'\nNETWORK:\n\*\s*$', '\nNETWORK:\n', s)
                   manifest.write_text(s, encoding="utf-8")
 
+          # Force firmware-specific offline caches to reload the Wobkot routing logic.
+          for name in ("9xx", "10xx", "11xx", "12xx", "1300", "1302-1352", "140x"):
+              route_manifest = root / "includes/caches/manifest" / (name + ".manifest")
+              if route_manifest.exists():
+                  s = route_manifest.read_text(encoding="utf-8")
+                  s = re.sub(
+                      r"^CACHE MANIFEST\\n#[^\\n]*",
+                      "CACHE MANIFEST\\n# ZAND Wobkot chain routing v1 2026-12-14",
+                      s,
+                      count=1
+                  )
+                  route_manifest.write_text(s, encoding="utf-8")
+
           notice = root / "ZAND-VENDOR-NOTICE.md"
           notice.write_text(
               "# ZAND DIGITAL — Local exploit engine\n\n"
@@ -334,7 +347,27 @@ jobs:
           s = checkfw.read_text(encoding="utf-8")
           s = s.replace(
               "    // Check if selected exploit chain is supported",
-              "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\n    }\n\n    // Check if selected chain is supported",
+              """    // ZAND Wobkot route: 9.00–11.52 uses Lapse; 12.00–14.02 uses Afterglow.
+              var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
+              if (zandWobkotMode) {
+                  var selectedWobkotChain = fwNum < 12.00
+                      ? EXPLOIT_CHAINS.WOBKOT_LAPSE
+                      : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
+                  if (isChainSupported(selectedWobkotChain, fwNum)) {
+                      user.exploitChain = selectedWobkotChain;
+                      if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
+                      if (typeof log === 'function') log('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
+                      console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
+                  } else if (typeof log === 'function') {
+                      log('[ZAND DIGITAL] No Wobkot chain matches FW ' + fwNum, 'red');
+                  }
+              } else if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+                  // Preserve the existing default Relapse route outside the Wobkot menu.
+                  user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
+                  if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
+              }
+
+              // Check if selected chain is supported""",
               1
           )
           checkfw.write_text(s, encoding="utf-8")
