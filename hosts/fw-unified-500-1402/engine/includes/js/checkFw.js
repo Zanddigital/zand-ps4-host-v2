@@ -171,8 +171,22 @@ function updateExploitChainVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
 
-    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.
-    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+    // ZAND Wobkot menu route: choose the matching kernel branch for this firmware.
+    // 9.00–11.52 uses Wobkot + Lapse; 12.00–14.02 uses Wobkot + Afterglow.
+    var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
+    if (zandWobkotMode) {
+        var selectedWobkotChain = fwNum < 12.00
+            ? EXPLOIT_CHAINS.WOBKOT_LAPSE
+            : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
+        if (isChainSupported(selectedWobkotChain, fwNum)) {
+            user.exploitChain = selectedWobkotChain;
+            if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
+            console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
+        } else {
+            console.warn('[ZAND DIGITAL] Wobkot route has no matching chain for FW ' + fwNum);
+        }
+    } else if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+        // Keep the existing default behavior outside the dedicated Wobkot menu route.
         user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
         if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
     }
