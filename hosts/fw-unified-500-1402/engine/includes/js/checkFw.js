@@ -173,7 +173,7 @@ function updateExploitChainVisibility(fwVersion) {
 
     // ZAND Wobkot route: 9.00–11.52 uses Lapse; 12.00–14.02 uses Afterglow.
     var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
-    if (zandWobkotMode) {
+    if (zandWobkotMode && fwNum >= 9.00) {
         var selectedWobkotChain = fwNum < 12.00
             ? EXPLOIT_CHAINS.WOBKOT_LAPSE
             : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
@@ -182,10 +182,8 @@ function updateExploitChainVisibility(fwVersion) {
             if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
             if (typeof log === 'function') log('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
             console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
-        } else if (typeof log === 'function') {
-            log('[ZAND DIGITAL] No Wobkot chain matches FW ' + fwNum, 'red');
         }
-    } else if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+    } else if (!zandWobkotMode && fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
         // Preserve the existing default Relapse route outside the Wobkot menu.
         user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
         if (typeof exploitChain === 'function') exploitChain(user.exploitChain);

@@ -1319,3 +1319,22 @@ html[dir="rtl"] #autoJbTimer {
 #exploitActions > button + button {
     margin-top: 8px;
 }
+
+/* ZAND DIGITAL UI sizing v1 */
+#zand-goldhen-warning { margin: 16px 18px !important; padding: 24px 28px !important; border-radius: 14px !important; }
+#zand-goldhen-warning > strong { font-size: 20px !important; margin-bottom: 12px !important; }
+#zand-goldhen-warning ul { padding-right: 26px !important; }
+#zand-goldhen-warning li { font-size: 17px !important; line-height: 2.1 !important; margin: 10px 0 !important; }
+#exploit-status-panel { padding: 12px !important; }
+#DebugConsole { flex: 0 1 118px !important; min-height: 74px !important; max-height: 118px !important; padding: 8px !important; margin-bottom: 8px !important; }
+#DebugConsole pre { font-size: 10px !important; line-height: 1.55 !important; }
+#exploit-status-panel > * + * { margin-top: 8px !important; }
+#exploitActions { gap: 6px !important; }
+#exploitRun { min-height: 36px !important; padding: 8px 12px !important; }
+#autoJbTempStop { padding: 6px 10px !important; }
+@media (max-width: 708px) {
+  #zand-goldhen-warning { margin: 10px !important; padding: 18px !important; }
+  #zand-goldhen-warning li { font-size: 15px !important; }
+  #DebugConsole { flex-basis: 100px !important; min-height: 64px !important; max-height: 100px !important; }
+  #exploit-status-panel { padding: 10px !important; }
+}
