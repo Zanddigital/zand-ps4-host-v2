@@ -171,26 +171,19 @@ function updateExploitChainVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
 
-    // ZAND combined routes. FW 9.00 uses the same PSFree Lapse Bundle
-    // as the separately tested 9.00 host; Wobkot Lapse is used above 9.00
-    // through 11.52, while Wobkot Afterglow handles 12.00–14.02.
+    // ZAND Wobkot route: 9.00–11.52 uses Lapse; 12.00–14.02 uses Afterglow.
     var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
     if (zandWobkotMode) {
-        var selectedWobkotChain = fwNum === 9.00
-            ? EXPLOIT_CHAINS.PSFREE_BUNDLE
-            : (fwNum < 12.00
-                ? EXPLOIT_CHAINS.WOBKOT_LAPSE
-                : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW);
-        var selectedRouteLabel = fwNum === 9.00
-            ? 'PSFree Lapse Bundle fallback'
-            : 'Wobkot route';
+        var selectedWobkotChain = fwNum < 12.00
+            ? EXPLOIT_CHAINS.WOBKOT_LAPSE
+            : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
         if (isChainSupported(selectedWobkotChain, fwNum)) {
             user.exploitChain = selectedWobkotChain;
             if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
-            if (typeof log === 'function') log('[ZAND DIGITAL] ' + selectedRouteLabel + ' selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
-            console.info('[ZAND DIGITAL] ' + selectedRouteLabel + ' selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
+            if (typeof log === 'function') log('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
+            console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
         } else if (typeof log === 'function') {
-            log('[ZAND DIGITAL] No compatible chain matches FW ' + fwNum, 'red');
+            log('[ZAND DIGITAL] No Wobkot chain matches FW ' + fwNum, 'red');
         }
     } else if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
         // Preserve the existing default Relapse route outside the Wobkot menu.
