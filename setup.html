@@ -51,7 +51,7 @@ document.getElementById("lastUpdated").textContent="۱۴۰۵/۰۹/۲۳";
 document.getElementById("detail").textContent=route.detail;
 document.getElementById("start").addEventListener("click",function(){
  var button=this;button.disabled=true;document.getElementById("cancel").disabled=true;
- if(key==="wobkot"){localStorage.setItem("zandWobkotMode","true");localStorage.removeItem("exploitChain");}else{if(localStorage.getItem("zandWobkotMode")==="true")localStorage.removeItem("exploitChain");localStorage.removeItem("zandWobkotMode");}
+ if(key==="wobkot" || key==="unified"){localStorage.setItem("zandWobkotMode","true");localStorage.removeItem("exploitChain");}else{localStorage.removeItem("zandWobkotMode");localStorage.removeItem("exploitChain");}
  if(/PlayStation 4/i.test(navigator.userAgent)){localStorage.setItem("zandLastEngine",route.path);localStorage.setItem("zandAutoLaunch","true");}
  document.getElementById("status").textContent="در حال باز کردن نصب‌کننده کش مخصوص این مسیر…";
  location.href="./"+route.path+"/cache.html";
