@@ -143,7 +143,7 @@ jobs:
               if layout_path.exists():
                   css = layout_path.read_text(encoding="utf-8")
                   if "ZAND DIGITAL UI sizing v1" not in css:
-                      css += "\\n" + ui_css
+                      css += "\n" + ui_css
                   layout_path.write_text(css, encoding="utf-8")
 
           # Replace upstream's dangling multi-version selector with the one
