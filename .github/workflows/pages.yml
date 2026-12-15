@@ -90,7 +90,7 @@ jobs:
           warning = (
               '<div id="zand-goldhen-warning" style="margin:12px;padding:16px 18px;border:1px solid #3b6685;'
               'border-radius:12px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;'
-              'font:14px/2 Tahoma,Arial,sans-serif;text-align:right;direction:rtl">'
+              'font:17px/2.1 Tahoma,Arial,sans-serif;text-align:right;direction:rtl">'
               '<strong style="display:block;color:#8fd3ff;font-size:15px;margin-bottom:8px">اطلاعیه مهم میزبان ZAND DIGITAL</strong>'
               '<ul style="margin:0;padding:0 20px 0 0">'
               '<li style="margin:5px 0">درصورتی که با خطا مواجه شدید، دوباره تلاش نکنید؛ فقط کنسول را ری‌استارت کنید و سپس دوباره تلاش کنید.</li>'
@@ -116,6 +116,35 @@ jobs:
           </script>"""
           html = html.replace("</body>", tail + "\n</body>", 1)
           index.write_text(html, encoding="utf-8")
+
+          # Keep the ZAND notice prominent while making the exploit/debug workflow compact.
+          ui_css = """
+          /* ZAND DIGITAL UI sizing v1 */
+          #zand-goldhen-warning { margin: 16px 18px !important; padding: 24px 28px !important; border-radius: 14px !important; }
+          #zand-goldhen-warning > strong { font-size: 20px !important; margin-bottom: 12px !important; }
+          #zand-goldhen-warning ul { padding-right: 26px !important; }
+          #zand-goldhen-warning li { font-size: 17px !important; line-height: 2.1 !important; margin: 10px 0 !important; }
+          #exploit-status-panel { padding: 12px !important; }
+          #DebugConsole { flex: 0 1 118px !important; min-height: 74px !important; max-height: 118px !important; padding: 8px !important; margin-bottom: 8px !important; }
+          #DebugConsole pre { font-size: 10px !important; line-height: 1.55 !important; }
+          #exploit-status-panel > * + * { margin-top: 8px !important; }
+          #exploitActions { gap: 6px !important; }
+          #exploitRun { min-height: 36px !important; padding: 8px 12px !important; }
+          #autoJbTempStop { padding: 6px 10px !important; }
+          @media (max-width: 708px) {
+            #zand-goldhen-warning { margin: 10px !important; padding: 18px !important; }
+            #zand-goldhen-warning li { font-size: 15px !important; }
+            #DebugConsole { flex-basis: 100px !important; min-height: 64px !important; max-height: 100px !important; }
+            #exploit-status-panel { padding: 10px !important; }
+          }
+          """
+          for layout_name in ("index.css", "compact.css"):
+              layout_path = root / "includes/css/layouts" / layout_name
+              if layout_path.exists():
+                  css = layout_path.read_text(encoding="utf-8")
+                  if "ZAND DIGITAL UI sizing v1" not in css:
+                      css += "\\n" + ui_css
+                  layout_path.write_text(css, encoding="utf-8")
 
           # Replace upstream's dangling multi-version selector with the one
           # verified official release asset actually shipped by this build.
@@ -349,7 +378,7 @@ jobs:
               "    // Check if selected exploit chain is supported",
               """    // ZAND Wobkot route: 9.00–11.52 uses Lapse; 12.00–14.02 uses Afterglow.
               var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
-              if (zandWobkotMode) {
+              if (zandWobkotMode && fwNum >= 9.00) {
                   var selectedWobkotChain = fwNum < 12.00
                       ? EXPLOIT_CHAINS.WOBKOT_LAPSE
                       : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
@@ -358,10 +387,8 @@ jobs:
                       if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
                       if (typeof log === 'function') log('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
                       console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
-                  } else if (typeof log === 'function') {
-                      log('[ZAND DIGITAL] No Wobkot chain matches FW ' + fwNum, 'red');
                   }
-              } else if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+              } else if (!zandWobkotMode && fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
                   // Preserve the existing default Relapse route outside the Wobkot menu.
                   user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
                   if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
