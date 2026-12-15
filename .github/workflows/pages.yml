@@ -265,6 +265,12 @@ jobs:
           if manifest_dir.exists():
               for manifest in manifest_dir.glob("*.manifest"):
                   s = manifest.read_text(encoding="utf-8")
+                  s = re.sub(
+                      r"^CACHE MANIFEST\n#[^\n]*",
+                      "CACHE MANIFEST\n# ZAND UI layout v1 2026-12-15",
+                      s,
+                      count=1
+                  )
                   s = re.sub(r'^.*goldhen[^\n]*\n', '', s, flags=re.I | re.M)
                   if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.bin" not in s:
                       s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n", 1)
@@ -278,7 +284,7 @@ jobs:
                   s = route_manifest.read_text(encoding="utf-8")
                   s = re.sub(
                       r"^CACHE MANIFEST\n#[^\n]*",
-                      "CACHE MANIFEST\n# ZAND Wobkot chain routing v2 2026-12-15",
+                      "CACHE MANIFEST\n# ZAND UI layout v1 + Wobkot route v3 2026-12-15",
                       s,
                       count=1
                   )
