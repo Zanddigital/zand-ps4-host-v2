@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# ZAND DIGITAL staged cache flow v7 - Wobkot menu route
+# ZAND DIGITAL staged cache flow v8 - unified route prefers Wobkot on supported firmware
 CACHE:
 ./
 ./index.html
