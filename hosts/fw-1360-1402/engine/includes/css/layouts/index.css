@@ -959,21 +959,72 @@ html[dir="rtl"] #autoJbTimer {
     justify-content: center;
 }
 
-/* ZAND DIGITAL UI sizing v1 */
-#zand-goldhen-warning { margin: 16px 18px !important; padding: 24px 28px !important; border-radius: 14px !important; }
-#zand-goldhen-warning > strong { font-size: 20px !important; margin-bottom: 12px !important; }
-#zand-goldhen-warning ul { padding-right: 26px !important; }
-#zand-goldhen-warning li { font-size: 17px !important; line-height: 2.1 !important; margin: 10px 0 !important; }
-#exploit-status-panel { padding: 12px !important; }
-#DebugConsole { flex: 0 1 118px !important; min-height: 74px !important; max-height: 118px !important; padding: 8px !important; margin-bottom: 8px !important; }
-#DebugConsole pre { font-size: 10px !important; line-height: 1.55 !important; }
-#exploit-status-panel > * + * { margin-top: 8px !important; }
-#exploitActions { gap: 6px !important; }
-#exploitRun { min-height: 36px !important; padding: 8px 12px !important; }
-#autoJbTempStop { padding: 6px 10px !important; }
+/* ZAND DIGITAL UI sizing v2 - larger tips, compact command frame - 2026-12-17 */
+#zand-goldhen-warning {
+  display: block !important;
+  width: calc(100% - 48px) !important;
+  margin: 22px 24px 28px !important;
+  padding: 36px 42px !important;
+  border: 2px solid #47718e !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 34px #0007, inset 0 0 22px #1a456322 !important;
+}
+#zand-goldhen-warning > strong { font-size: 25px !important; margin-bottom: 16px !important; }
+#zand-goldhen-warning ul { padding-right: 32px !important; }
+#zand-goldhen-warning li {
+  font-size: 22px !important;
+  line-height: 2.15 !important;
+  margin: 15px 0 !important;
+}
+#exploit-main-screen { padding: 0 16px 20px !important; }
+#exploitContainer { gap: 12px !important; }
+#exploit-status-panel {
+  padding: 10px !important;
+  border: 1px solid #35566d !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px #172f42 !important;
+}
+#exploit-status-panel h2 { font-size: 14px !important; margin-bottom: 6px !important; }
+#DebugConsole {
+  position: relative !important;
+  flex: 0 0 86px !important;
+  min-height: 72px !important;
+  max-height: 86px !important;
+  padding: 7px 9px !important;
+  margin: 0 0 5px !important;
+  border: 1px solid #3b6685 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg,#050c13,#0b1925) !important;
+  box-shadow: inset 0 0 12px #000b !important;
+}
+#DebugConsole::before {
+  content: "پنل اجرای فرمان‌ها";
+  display: block;
+  color: #8fd3ff;
+  font: 700 11px/1.5 Tahoma,Arial,sans-serif;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #294052;
+}
+#DebugConsole pre { font-size: 9px !important; line-height: 1.4 !important; margin: 0 !important; }
+#exploit-status-panel > * + * { margin-top: 6px !important; }
+#henSelection { gap: 5px !important; }
+#henSelection label { padding: 4px 6px !important; }
+#henSelection span { font-size: 11px !important; }
+#exploitActions { gap: 5px !important; }
+#exploitRun { min-height: 32px !important; padding: 6px 9px !important; font-size: 11px !important; }
+#autoJbTempStop { padding: 5px 8px !important; font-size: 10px !important; }
+#payloadsSection { padding: 12px !important; }
 @media (max-width: 708px) {
-  #zand-goldhen-warning { margin: 10px !important; padding: 18px !important; }
-  #zand-goldhen-warning li { font-size: 15px !important; }
-  #DebugConsole { flex-basis: 100px !important; min-height: 64px !important; max-height: 100px !important; }
-  #exploit-status-panel { padding: 10px !important; }
+  #zand-goldhen-warning {
+    width: calc(100% - 20px) !important;
+    margin: 12px 10px 18px !important;
+    padding: 24px 20px !important;
+  }
+  #zand-goldhen-warning > strong { font-size: 21px !important; }
+  #zand-goldhen-warning ul { padding-right: 24px !important; }
+  #zand-goldhen-warning li { font-size: 18px !important; line-height: 2 !important; margin: 12px 0 !important; }
+  #DebugConsole { flex-basis: 82px !important; min-height: 68px !important; max-height: 82px !important; }
+  #exploit-status-panel { padding: 8px !important; }
+  #exploit-main-screen { padding: 0 8px 14px !important; }
 }
