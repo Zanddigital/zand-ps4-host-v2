@@ -1,5 +1,5 @@
 name: Deploy ZAND DIGITAL PS4 Host
-# ZAND UI v2 release note: CSS-only layout update; firmware execution logic unchanged.
+# ZAND UI v2 + 14.04 public-release review 2026-12-18; no new firmware execution route enabled.
 on:
   push:
     branches: [main]
