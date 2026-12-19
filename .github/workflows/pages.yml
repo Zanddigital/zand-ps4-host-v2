@@ -559,7 +559,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hosts/*/engine
+          git add hosts/*/engine hosts/fw-1404
           if ! git diff --cached --quiet; then
             git commit -m "Vendor AGPL WebKitty engine into firmware routes"
             git push origin HEAD:main
