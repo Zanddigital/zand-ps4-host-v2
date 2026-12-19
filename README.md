@@ -62,3 +62,5 @@ GitHub Pages از طریق GitHub Actions منتشر می‌شود. اجرای �
 - GoldHEN v2.4b19، فایل‌های زنجیره 14.04 و manifest آفلاین در همان دامنه ZAND ارائه می‌شوند. پوشه `hosts/fw-1404/licenses/` و مستندات upstream برای حفظ مجوزها و انتساب‌ها همراه مسیر نگهداری می‌شوند.
 - فرایند build، تست‌های upstream (launcher، offsets، cache continuity، Lapse و server integrity) را اجرا و تمام مسیرهای `slopkit.manifest` را از نظر وجود فایل بررسی می‌کند.
 - این آزمون‌ها کامل بودن فایل‌ها و سازگاری manifest را بررسی می‌کنند؛ اجرای نهایی روی کنسول واقعی هنوز تأیید نشده و کارت 14.04 فقط برای تست اولیه فعال است.
+
+<!-- Trigger pinned FW14.04 import build 2026-12-20. -->
