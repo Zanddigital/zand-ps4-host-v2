@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# ZAND DIGITAL staged cache flow v13 - 14.04 public host review and update date 2026-12-18
+# ZAND DIGITAL staged cache flow v14 - isolated FW14.04 GoldHEN 2.4b19 route 2026-12-20
 CACHE:
 ./
 ./index.html
@@ -24,6 +24,10 @@ setup.html
 ./hosts/fw-1360-1402/host.css
 ./hosts/fw-1360-1402/host.js
 ./hosts/fw-1360-1402/cache.manifest
+./hosts/fw-1404/engine/index.html
+./hosts/fw-1404/engine/slopkit.manifest
+./hosts/fw-1404/img.jpg
+./hosts/fw-1404/style.css
 ./hosts/fw-unified-500-1402/index.html
 ./hosts/fw-unified-500-1402/host.css
 ./hosts/fw-unified-500-1402/host.js
