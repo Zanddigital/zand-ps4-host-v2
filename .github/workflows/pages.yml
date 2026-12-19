@@ -540,6 +540,12 @@ jobs:
           manifest = root / "slopkit.manifest"
           if not manifest.is_file():
               raise SystemExit("slopkit.manifest missing from imported host")
+          index_html = (root / "index.html").read_text(encoding="utf-8")
+          if 'manifest="slopkit.manifest"' not in index_html:
+              raise SystemExit("14.04 entry page is not attached to its offline AppCache manifest")
+          payload = root / "goldhen_2.4b19.bin"
+          if not payload.is_file() or payload.stat().st_size < 100000:
+              raise SystemExit("GoldHEN v2.4b19 payload missing or unexpectedly small")
           missing = []
           for raw in manifest.read_text(encoding="utf-8").splitlines():
               line = raw.strip()
