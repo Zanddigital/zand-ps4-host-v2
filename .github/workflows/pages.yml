@@ -511,6 +511,7 @@ jobs:
           root = Path("hosts/fw-1404/engine")
           page = root / "index.html"
           html = page.read_text(encoding="utf-8")
+          html = html.replace("<html>", '<html manifest="slopkit.manifest">', 1)
           html = html.replace(
               "<title>GoldHEN v2.4b19 Host by patnawa</title>",
               "<title>ZAND DIGITAL | PS4 Firmware 14.04 Test Host</title>",
@@ -540,6 +541,9 @@ jobs:
           manifest = root / "slopkit.manifest"
           if not manifest.is_file():
               raise SystemExit("slopkit.manifest missing from imported host")
+          manifest_text = manifest.read_text(encoding="utf-8").replace(chr(92), "/")
+          manifest_text = manifest_text.replace("revision 17 - 2026-12-17", "revision 18 - 2026-12-20")
+          manifest.write_text(manifest_text, encoding="utf-8")
           index_html = (root / "index.html").read_text(encoding="utf-8")
           if 'manifest="slopkit.manifest"' not in index_html:
               raise SystemExit("14.04 entry page is not attached to its offline AppCache manifest")
