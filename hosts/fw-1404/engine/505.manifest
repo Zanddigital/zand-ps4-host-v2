@@ -1,0 +1,12 @@
+CACHE MANIFEST 
+# GoldHEN v2.4b19 payload - revision 9 - 2026-12-17
+
+CACHE: 
+../img.jpg
+../style.css
+goldhen_2.4b19.bin
+index.html
+505\exploit.js
+
+NETWORK: 
+* 
