@@ -1,10 +1,11 @@
-const CACHE_PREFIX='zand-ps4-shell-v11';
+const CACHE_PREFIX='zand-ps4-shell-v12';
 const FILES=[
  './','./index.html','./setup.html','./style.css','./app.js','./manifest.webmanifest','./launcher.appcache',
  './hosts/fw-900/index.html','./hosts/fw-900/host.css','./hosts/fw-900/host.js','./hosts/fw-900/cache.manifest',
  './hosts/fw-1000-1100/index.html','./hosts/fw-1000-1100/host.css','./hosts/fw-1000-1100/host.js','./hosts/fw-1000-1100/cache.manifest',
  './hosts/fw-1252-1300/index.html','./hosts/fw-1252-1300/host.css','./hosts/fw-1252-1300/host.js','./hosts/fw-1252-1300/cache.manifest',
  './hosts/fw-1360-1402/index.html','./hosts/fw-1360-1402/host.css','./hosts/fw-1360-1402/host.js','./hosts/fw-1360-1402/cache.manifest',
+ './hosts/fw-1404/engine/index.html','./hosts/fw-1404/engine/slopkit.manifest',
  './hosts/fw-unified-500-1402/index.html','./hosts/fw-unified-500-1402/host.css','./hosts/fw-unified-500-1402/host.js','./hosts/fw-unified-500-1402/cache.manifest'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_PREFIX).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
