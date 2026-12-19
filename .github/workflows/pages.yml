@@ -485,6 +485,78 @@ jobs:
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
 
+          # Add the isolated 14.04 browser host from the reviewed 1.0.8 release.
+          # The upstream project explicitly documents that 14.04 still needs physical-console confirmation.
+          git clone --depth 1 --branch v1.0.8 https://github.com/patnawa/GoldhenPS4.git /tmp/zand-1404-upstream
+          (
+            cd /tmp/zand-1404-upstream
+            python3 server.py --check
+            node tools/test-host.cjs
+            node tools/test-offsets.cjs
+            node tools/test-cache-continuity.cjs
+            node tools/test-lapse-host.cjs
+            python3 tools/test-server.py
+          )
+          mkdir -p hosts/fw-1404/engine hosts/fw-1404/licenses
+          rsync -a --delete /tmp/zand-1404-upstream/dist/g2all/ hosts/fw-1404/engine/
+          cp /tmp/zand-1404-upstream/dist/img.jpg hosts/fw-1404/img.jpg
+          cp /tmp/zand-1404-upstream/dist/style.css hosts/fw-1404/style.css
+          rsync -a /tmp/zand-1404-upstream/licenses/ hosts/fw-1404/licenses/
+          cp /tmp/zand-1404-upstream/README.md hosts/fw-1404/UPSTREAM-README.md
+          cp /tmp/zand-1404-upstream/STABILITY.md hosts/fw-1404/UPSTREAM-STABILITY.md
+          cp /tmp/zand-1404-upstream/ANALYSIS.md hosts/fw-1404/UPSTREAM-ANALYSIS.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("hosts/fw-1404/engine")
+          page = root / "index.html"
+          html = page.read_text(encoding="utf-8")
+          html = html.replace(
+              "<title>GoldHEN v2.4b19 Host by patnawa</title>",
+              "<title>ZAND DIGITAL | PS4 Firmware 14.04 Test Host</title>",
+              1
+          )
+          html = html.replace(
+              "</style>",
+              ".zand-brand{position:fixed;top:10px;left:12px;z-index:9999;padding:7px 12px;border:1px solid #54718b;border-radius:9px;background:#071522eF;color:#eaf4fc;font:700 12px Tahoma,Arial,sans-serif;letter-spacing:.5px;box-shadow:0 4px 18px #0008}\n</style>",
+              1
+          )
+          html = html.replace(
+              "<body>",
+              '<body><div class="zand-brand">ZAND DIGITAL · FIRMWARE 14.04 TEST</div>',
+              1
+          )
+          gate = """} else {
+              if (fwNum !== 14.04) {
+                  msgs.textContent = "This ZAND route is reserved for firmware 14.04.";
+                  return;
+              }
+              var supported ="""
+          if "} else {\n    var supported =" not in html:
+              raise SystemExit("14.04 firmware gate insertion point not found")
+          html = html.replace("} else {\n    var supported =", gate, 1)
+          page.write_text(html, encoding="utf-8")
+          # Validate every path in the 14.04 AppCache manifest exists in the same-origin tree.
+          manifest = root / "slopkit.manifest"
+          if not manifest.is_file():
+              raise SystemExit("slopkit.manifest missing from imported host")
+          missing = []
+          for raw in manifest.read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              if not line or line.startswith("#") or line in ("CACHE:", "NETWORK:", "FALLBACK:"):
+                  continue
+              path = line.split("?", 1)[0].replace("\\", "/")
+              target = (root / path).resolve()
+              if not target.is_file():
+                  missing.append((line, str(target)))
+          if missing:
+              raise SystemExit("Missing AppCache assets: " + repr(missing[:20]))
+          required = ["goldhen_2.4b19.bin", "slopkit/chain_afunix.js", "slopkit/stages/01_fire_bh.js", "slopkit/stages/02_hen_def.js"]
+          for name in required:
+              if not (root / name).is_file():
+                  raise SystemExit("Required 14.04 asset missing: " + name)
+          print("ZAND 14.04 import: AppCache manifest paths and required payload/chain files verified.")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hosts/*/engine
