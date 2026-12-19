@@ -543,7 +543,7 @@ jobs:
           missing = []
           for raw in manifest.read_text(encoding="utf-8").splitlines():
               line = raw.strip()
-              if not line or line.startswith("#") or line in ("CACHE:", "NETWORK:", "FALLBACK:"):
+              if not line or line.startswith("#") or line in ("CACHE MANIFEST", "CACHE:", "NETWORK:", "FALLBACK:", "*"):
                   continue
               path = line.split("?", 1)[0].replace("\\", "/")
               target = (root / path).resolve()
