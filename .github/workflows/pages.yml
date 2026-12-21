@@ -575,7 +575,7 @@ jobs:
           if not manifest.is_file():
               raise SystemExit("slopkit.manifest missing from imported host")
           manifest_text = manifest.read_text(encoding="utf-8").replace(chr(92), "/")
-          manifest_text = manifest_text.replace("revision 17 - 2026-12-17", "revision 18 - 2026-12-20")
+          manifest_text = manifest_text.replace("revision 17 - 2026-12-17", "revision 19 - ZAND branded UI 2026-12-22")
           manifest.write_text(manifest_text, encoding="utf-8")
           index_html = (root / "index.html").read_text(encoding="utf-8")
           if 'manifest="slopkit.manifest"' not in index_html:
