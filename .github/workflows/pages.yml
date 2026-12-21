@@ -517,14 +517,47 @@ jobs:
               "<title>ZAND DIGITAL | PS4 Firmware 14.04 Test Host</title>",
               1
           )
+          zand_css = """
+          html{background:radial-gradient(ellipse at 50% 24%,#142b40 0,#091725 42%,#050b12 100%)!important;color:#eaf1f8!important}
+          body{margin:0!important;min-height:100vh!important;padding:22px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl!important}
+          .card{width:min(850px,100%)!important;max-width:850px!important;padding:34px 28px 24px!important;background:#07121eeb!important;border:1px solid #344655!important;border-radius:16px!important;box-shadow:0 12px 34px #0008,inset 0 0 0 1px #172f42!important}
+          .card:before{left:22px!important;right:22px!important;top:0!important;height:2px!important;background:linear-gradient(90deg,transparent,#e34a53,transparent)!important}
+          .zand-logo{font:italic 900 58px/1 Tahoma,Arial,sans-serif!important;letter-spacing:-9px!important;color:#ed2630!important;text-shadow:0 3px 0 #650c12,0 8px 18px #000!important;margin-bottom:12px!important}
+          .zand-logo span{color:#d8e0e8!important;text-shadow:0 3px 0 #59616a,0 8px 18px #000!important}
+          .brand{font:900 22px Tahoma,Arial,sans-serif!important;letter-spacing:0!important;color:#eaf1f8!important;text-transform:none!important;margin-bottom:8px!important}
+          .brand b{color:#ef5961!important}
+          h1.title{font:700 24px/1.7 Tahoma,Arial,sans-serif!important;color:#fff!important;margin:12px 0 2px!important}
+          .sub{font:11px Tahoma,Arial,sans-serif!important;letter-spacing:2px!important;color:#ef5961!important;margin:0 0 18px!important}
+          .chip{background:#10263a!important;border:1px solid #3b6685!important;color:#a9d9f4!important}
+          h1#msgs{font:500 19px/2 Tahoma,Arial,sans-serif!important;min-height:84px!important;color:#eaf2ff!important;direction:rtl!important}
+          .fw{font:12px/2 Tahoma,Arial,sans-serif!important;color:#aab8c6!important;direction:rtl!important}
+          .rule{background:linear-gradient(90deg,transparent,#e34a53aa,transparent)!important}
+          .credits{font:11px/2 Tahoma,Arial,sans-serif!important;color:#8fa3b5!important}
+          .credits a{color:#ef7c83!important}
+          .zand-back{position:fixed;top:12px;left:12px;z-index:10000;padding:9px 12px;border:1px solid #54718b;border-radius:9px;background:#071522ee;color:#eaf4fc;text-decoration:none;font:12px Tahoma,Arial,sans-serif;box-shadow:0 4px 18px #0008}
+          @media(max-width:650px){body{padding:12px!important}.card{padding:28px 18px 20px!important}.zand-logo{font-size:48px!important}.brand{font-size:19px!important}h1.title{font-size:20px!important}h1#msgs{font-size:16px!important;min-height:76px!important}.zand-back{top:7px;left:7px;padding:7px 9px;font-size:10px}}
+          """
+          html = html.replace("</style>", zand_css + "\\n</style>", 1)
           html = html.replace(
-              "</style>",
-              ".zand-brand{position:fixed;top:10px;left:12px;z-index:9999;padding:7px 12px;border:1px solid #54718b;border-radius:9px;background:#071522eF;color:#eaf4fc;font:700 12px Tahoma,Arial,sans-serif;letter-spacing:.5px;box-shadow:0 4px 18px #0008}\n</style>",
+              "<body>",
+              '<body><a class="zand-back" href="../../../index.html">بازگشت به منوی ZAND</a>',
               1
           )
           html = html.replace(
-              "<body>",
-              '<body><div class="zand-brand">ZAND DIGITAL · FIRMWARE 14.04 TEST</div>',
+              '<div class="brand">PlayStation 4 - Local Host</div>',
+              '<div class="zand-logo">Z<span>D</span></div><div class="brand">ZAND_DIGITAL <b>GAME TECH</b></div>',
+              1
+          )
+          html = html.replace('<h1 class="title">GoldHEN v2.4b19</h1>', '<h1 class="title">هاست اختصاصی فریمور ۱۴.۰۴</h1>', 1)
+          html = html.replace('<p class="sub">Host by patnawa</p>', '<p class="sub">PLAYSTATION 4 · ZAND DIGITAL HOST</p>', 1)
+          html = html.replace(
+              'Supported firmware: 5.05, 5.07, 7.00-8.52, 9.00-9.60, 10.00-11.02, 11.50-12.02, 12.50-13.00, 13.02-13.52, 14.00, 14.02, 14.04 &middot; GoldHEN v2.4b19',
+              'فریمور پشتیبانی‌شده: ۱۴.۰۴ · GoldHEN v2.4b19',
+              1
+          )
+          html = html.replace(
+              'Special thanks to <a href="https://twitter.com/_AlAzif">@_AlAzif</a>, ChendoChap, <a href="https://x.com/Kameleonre_">@Kameleonre_</a>, SiSTR0 and Abc.<br>Original host by <a href="https://gamerhack.github.io/g2all/">GamerHack</a> - hosted by patnawa.',
+              'با سپاس از سازندگان GoldHEN و پروژه‌های متن‌باز میزبان؛ هسته این مسیر بر پایه <a href="https://github.com/patnawa/GoldhenPS4">GoldhenPS4</a> و زنجیره‌های اصلی آن است.',
               1
           )
           gate = """} else {
