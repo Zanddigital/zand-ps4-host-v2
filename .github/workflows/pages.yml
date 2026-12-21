@@ -520,7 +520,7 @@ jobs:
           zand_css = """
           html{background:radial-gradient(ellipse at 50% 24%,#142b40 0,#091725 42%,#050b12 100%)!important;color:#eaf1f8!important}
           body{margin:0!important;min-height:100vh!important;padding:22px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl!important}
-          .card{width:min(850px,100%)!important;max-width:850px!important;padding:34px 28px 24px!important;background:#07121eeb!important;border:1px solid #344655!important;border-radius:16px!important;box-shadow:0 12px 34px #0008,inset 0 0 0 1px #172f42!important}
+          .card{width:84%!important;max-width:850px!important;padding:34px 28px 24px!important;background:#07121eeb!important;border:1px solid #344655!important;border-radius:16px!important;box-shadow:0 12px 34px #0008,inset 0 0 0 1px #172f42!important}
           .card:before{left:22px!important;right:22px!important;top:0!important;height:2px!important;background:linear-gradient(90deg,transparent,#e34a53,transparent)!important}
           .zand-logo{font:italic 900 58px/1 Tahoma,Arial,sans-serif!important;letter-spacing:-9px!important;color:#ed2630!important;text-shadow:0 3px 0 #650c12,0 8px 18px #000!important;margin-bottom:12px!important}
           .zand-logo span{color:#d8e0e8!important;text-shadow:0 3px 0 #59616a,0 8px 18px #000!important}
