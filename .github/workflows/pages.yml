@@ -327,7 +327,45 @@ jobs:
                   if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.bin" not in s:
                       s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n", 1)
                   s = re.sub(r'\nNETWORK:\n\*\s*$', '\nNETWORK:\n', s)
+                  # ZAND fast offline core cache: keep engine/UI and official GoldHEN only.
+                  # Optional payload packs remain network-loadable via NETWORK:* when online.
+                  s = re.sub(
+                      r'^\.\./\.\./\.\./includes/payloads/(?:Bins|Linux|Homebrew|Legacy)/[^\n]*\n',
+                      '',
+                      s,
+                      flags=re.M
+                  )
+                  s = re.sub(
+                      r'^\.\./\.\./\.\./includes/payloads/HEN/(?!goldhen_v2\.4b18\.bin$)[^\n]*\n',
+                      '',
+                      s,
+                      flags=re.M
+                  )
                   manifest.write_text(s, encoding="utf-8")
+
+          # Shorten only the post-cache handoff delay; jailbreak timers are untouched.
+          for route in (Path("hosts/fw-900/engine"), Path("hosts/fw-1000-1100/engine"),
+                        Path("hosts/fw-1252-1300/engine"), Path("hosts/fw-1360-1402/engine"),
+                        Path("hosts/fw-unified-500-1402/engine")):
+              cache_page = route / "cache.html"
+              if cache_page.exists():
+                  html = cache_page.read_text(encoding="utf-8")
+                  html = html.replace("}, 1000);", "}, 250);").replace("}, 800);", "}, 250);")
+                  cache_page.write_text(html, encoding="utf-8")
+
+              # Prefer the Wobkot Lapse route on FW10.00–11.52; reserve Afterglow for 12.00+.
+              fwjs = route / "includes/js/firmware.js"
+              if fwjs.exists():
+                  s = fwjs.read_text(encoding="utf-8")
+                  s = s.replace(
+                      "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   false,",
+                      "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   true,\n        prefMin:     10.00,\n        prefMax:     11.52,"
+                  )
+                  s = s.replace(
+                      "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     10.00,",
+                      "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     12.00,"
+                  )
+                  fwjs.write_text(s, encoding="utf-8")
 
           # Force firmware-specific offline caches to reload the Wobkot routing logic.
           for name in ("9xx", "10xx", "11xx", "12xx", "1300", "1302-1352", "140x"):
