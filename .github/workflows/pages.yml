@@ -342,7 +342,7 @@ jobs:
                       flags=re.M
                   )
                   # Permit uncached optional payloads to load from the network while online.
-                  s = s.rstrip() + "\\nNETWORK:\\n*\\n"
+                  s = s.rstrip() + "\nNETWORK:\n*\n"
                   manifest.write_text(s, encoding="utf-8")
 
           # Shorten only the post-cache handoff delay; jailbreak timers are untouched.
