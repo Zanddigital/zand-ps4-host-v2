@@ -104,7 +104,9 @@ var FIRMWARE_RANGES = [
         label:       'Wobkot Lapse',
         min:         9.00,
         max:         12.02,
-        isDefault:   false,
+        isDefault:   true,
+        prefMin:     10.00,
+        prefMax:     11.52,
     },
     {
         id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,
@@ -112,7 +114,7 @@ var FIRMWARE_RANGES = [
         min:         9.00,
         max:         14.02,
         isDefault:   true,
-        prefMin:     10.00,
+        prefMin:     12.00,
         prefMax:     14.02
     }
 ];

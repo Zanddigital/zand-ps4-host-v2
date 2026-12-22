@@ -65,21 +65,21 @@
                 statusEl.textContent = 'Cache complete! Redirecting...';
                 setTimeout(function () {
                     window.location.replace(mainPage);
-                }, 1000);
+                }, 250);
 
             } else if (data.type === 'CACHE_UPDATED') {
                 fillEl.style.width = '100%';
                 statusEl.textContent = 'Updated to latest version! Redirecting...';
                 setTimeout(function () {
                     window.location.replace(mainPage);
-                }, 1000);
+                }, 250);
 
             } else if (data.type === 'CACHE_UP_TO_DATE') {
                 fillEl.style.width = '100%';
                 statusEl.textContent = 'Already up to date! Redirecting...';
                 setTimeout(function () {
                     window.location.replace(mainPage);
-                }, 800);
+                }, 250);
 
             } else if (data.type === 'CACHE_ERROR') {
                 var reason = data.reason || 'Unknown error';
