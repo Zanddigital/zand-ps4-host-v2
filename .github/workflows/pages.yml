@@ -326,7 +326,9 @@ jobs:
                   s = re.sub(r'^.*goldhen[^\n]*\n', '', s, flags=re.I | re.M)
                   if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.bin" not in s:
                       s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n", 1)
-                  s = re.sub(r'\nNETWORK:\n\*\s*$', '\nNETWORK:\n', s)
+                  # AppCache NETWORK is a terminal section. Remove every old copy,
+                  # including malformed duplicate headers, before writing one clean section.
+                  s = re.sub(r'(?ms)\nNETWORK:\s*\n.*\Z', '', s)
                   # ZAND fast offline core cache: keep engine/UI and official GoldHEN only.
                   # Optional payload packs remain network-loadable via NETWORK:* when online.
                   s = re.sub(
@@ -343,6 +345,8 @@ jobs:
                   )
                   # Permit uncached optional payloads to load from the network while online.
                   s = s.rstrip() + "\nNETWORK:\n*\n"
+                  if s.count("\nNETWORK:\n") != 1 or not s.endswith("\nNETWORK:\n*\n"):
+                      raise SystemExit(f"Invalid/duplicate AppCache NETWORK section: {manifest}")
                   manifest.write_text(s, encoding="utf-8")
 
           # Shorten only the post-cache handoff delay; jailbreak timers are untouched.
