@@ -48,7 +48,5 @@ CACHE:
 ../../../includes/js/deliverPayload.js
 ../../../src/badhoist/672entrypoint.js
 ../../../src/badhoist/672kexploit.js
-
-NETWORK:
 NETWORK:
 *

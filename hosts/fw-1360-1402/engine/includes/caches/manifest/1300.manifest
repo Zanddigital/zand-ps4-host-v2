@@ -70,7 +70,5 @@ CACHE:
 ../../../src/wobkot/userland.js
 ../../../src/wobkot/worker.js
 ../../../src/kpatches/1300.bin
-
-NETWORK:
 NETWORK:
 *

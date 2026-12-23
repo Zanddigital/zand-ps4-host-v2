@@ -102,7 +102,5 @@ CACHE:
 ../../../src/kpatches/900.bin
 ../../../src/kpatches/903.bin
 ../../../src/kpatches/950.bin
-
-NETWORK:
 NETWORK:
 *

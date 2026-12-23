@@ -91,7 +91,5 @@ CACHE:
 ../../../src/cssfontface/ps4/userland.js
 ../../../src/kpatches/800.bin
 ../../../src/kpatches//850.bin
-
-NETWORK:
 NETWORK:
 *

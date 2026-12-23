@@ -61,7 +61,5 @@ CACHE:
 ../../../src/slopkit-afterglow/ps4_offsets.js
 ../../../src/slopkit-afterglow/jb.js
 ../../../src/kpatches/1400.bin
-
-NETWORK:
 NETWORK:
 *

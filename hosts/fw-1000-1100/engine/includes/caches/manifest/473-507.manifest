@@ -54,7 +54,5 @@ CACHE:
 ../../../src/bpf-double-free/userland.js
 ../../../src/bpf-double-free/webkitExploit_haveABadTime.js
 ../../../src/bpf-double-free/webkitExploit_stackUnitializedRead.js
-
-NETWORK:
 NETWORK:
 *

@@ -45,7 +45,5 @@ CACHE:
 ../../../includes/js/languages/idn.js
 ../../../includes/js/languages/ja.js
 ../../../includes/js/deliverPayload.js
-
-NETWORK:
 NETWORK:
 *
