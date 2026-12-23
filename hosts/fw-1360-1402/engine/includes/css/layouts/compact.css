@@ -1321,6 +1321,82 @@ html[dir="rtl"] #autoJbTimer {
 }
 
 /* ZAND DIGITAL UI sizing v2 - larger tips, compact command frame - 2026-12-17 */
+/* ZAND DIGITAL unified gaming theme — injected into every firmware route */
+body {
+  position: relative !important;
+  min-height: 100vh !important;
+  color: #eef4fa !important;
+  background: radial-gradient(ellipse at 50% 34%,rgba(24,52,82,.94) 0%,rgba(9,25,47,.98) 56%,#061326 100%) !important;
+  background-attachment: fixed !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .42;
+  background-image:
+    linear-gradient(32deg,transparent 47%,rgba(32,184,184,.22) 48%,transparent 49%),
+    linear-gradient(145deg,transparent 18%,rgba(210,171,62,.20) 19%,transparent 20%),
+    repeating-linear-gradient(135deg,transparent 0 84px,rgba(42,91,126,.08) 85px 87px,transparent 88px 168px);
+}
+body::after {
+  content: "ZANDDIGITAL";
+  position: fixed;
+  z-index: 0;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%,-50%) rotate(-9deg);
+  white-space: nowrap;
+  pointer-events: none;
+  color: rgba(211,174,66,.055);
+  font: 900 clamp(48px,11vw,138px)/1 Arial,sans-serif;
+  letter-spacing: 3px;
+  text-shadow: 0 0 34px rgba(32,184,184,.06);
+}
+.mainContainer { position: relative !important; z-index: 1 !important; background: transparent !important; }
+.zand-host-brand {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 32px);
+  max-width: 1080px;
+  margin: 22px auto 10px;
+  padding: 18px 16px 14px;
+  text-align: center;
+  direction: rtl;
+  border: 1px solid rgba(205,166,57,.48);
+  border-radius: 15px;
+  background: linear-gradient(135deg,rgba(8,20,38,.88),rgba(14,34,57,.82));
+  box-shadow: 0 12px 32px rgba(0,0,0,.28),inset 0 0 22px rgba(32,184,184,.055);
+}
+.zand-host-brand-name {
+  color: #d7b34b;
+  font: 900 clamp(26px,5vw,44px)/1.2 Arial,Tahoma,sans-serif;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 0 #594719,0 6px 16px #000b;
+}
+.zand-host-brand-sub {
+  margin-top: 7px;
+  color: #e7eef6;
+  font: 700 13px/1.8 Tahoma,Arial,sans-serif;
+  letter-spacing: .4px;
+}
+.zand-host-brand-sub span { color: #25b7b7; padding: 0 5px; }
+#zand-goldhen-warning {
+  position: relative !important;
+  z-index: 2 !important;
+  background: linear-gradient(145deg,rgba(14,35,57,.96),rgba(7,20,36,.96)) !important;
+  border-color: rgba(37,183,183,.55) !important;
+}
+#zand-goldhen-warning > strong { color: #e0bd55 !important; }
+#exploit-main-screen,#initial-screen { position: relative !important; z-index: 1 !important; }
+#exploit-status-panel,#payloadsSection,.tabs,.modal-content { border-color: rgba(202,166,65,.35) !important; }
+@media (max-width:708px) {
+  .zand-host-brand { margin: 14px auto 8px; padding: 14px 10px 11px; }
+  .zand-host-brand-name { letter-spacing: 1px; }
+  .zand-host-brand-sub { font-size: 11px; }
+}
 #zand-goldhen-warning {
   display: block !important;
   width: calc(100% - 48px) !important;
