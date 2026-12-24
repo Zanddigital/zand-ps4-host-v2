@@ -339,22 +339,22 @@ jobs:
 
           # Link the stylesheet on every firmware page, regardless of selected upstream layout.
           if 'zand-theme.css' not in html:
-              html = html.replace("</head>", '<link rel="stylesheet" href="./includes/css/zand-theme.css?v=20261224">\\n</head>', 1)
+              html = html.replace("</head>", '<link rel="stylesheet" href="./includes/css/zand-theme.css?v=20261224">\n</head>', 1)
           # Insert the brand block using a tolerant body-tag match, not a brittle exact class string.
           if 'class="zand-host-brand"' not in html:
-              body_tag = re.search(r'<body\\b[^>]*>', html, flags=re.I)
+              body_tag = re.search(r'<body\b[^>]*>', html, flags=re.I)
               if body_tag:
-                  html = html[:body_tag.end()] + "\\n" + brand + warning + html[body_tag.end():]
+                  html = html[:body_tag.end()] + "\n" + brand + warning + html[body_tag.end():]
           index.write_text(html, encoding="utf-8")
 
           # Include the new stylesheet in every firmware AppCache and bump its revision.
           for manifest in (root / "includes/caches/manifest").glob("*.manifest"):
               ms = manifest.read_text(encoding="utf-8")
-              ms = re.sub(r"^CACHE MANIFEST\\n#[^\\n]*",
-                          "CACHE MANIFEST\\n# ZAND DIGITAL engine theme + lean offline cache 2026-12-24",
+              ms = re.sub(r"^CACHE MANIFEST\n#[^\n]*",
+                          "CACHE MANIFEST\n# ZAND DIGITAL engine theme + lean offline cache 2026-12-24",
                           ms, count=1)
               if "../../../includes/css/zand-theme.css" not in ms:
-                  ms = ms.replace("CACHE:\\n", "CACHE:\\n../../../includes/css/zand-theme.css\\n", 1)
+                  ms = ms.replace("CACHE:\n", "CACHE:\n../../../includes/css/zand-theme.css\n", 1)
               manifest.write_text(ms, encoding="utf-8")
 
           # Replace upstream's dangling multi-version selector with the one
