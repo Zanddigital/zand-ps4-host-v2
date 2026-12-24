@@ -4,6 +4,7 @@ CACHE MANIFEST
 
 CACHE:
 ../../../includes/payloads/HEN/goldhen_v2.4b18.bin
+../../../includes/css/zand-theme.css
 ../../../
 ../../../index.html
 ../../../includes/assets/icons/cat-paw-btns.svg
