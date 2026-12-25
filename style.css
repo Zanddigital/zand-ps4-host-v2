@@ -60,3 +60,67 @@ body{
 footer{border-top-color:#3a536d}
 .footer-brand span{color:#25b9ba}
 @media(max-width:650px){.shell:after{top:420px;font-size:56px;letter-spacing:1px}.hero:before,.hero:after{width:42px;height:42px}}
+
+
+/* ZAND DIGITAL — P30Day-inspired cinematic gaming backdrop */
+html,body{background:#07152d!important}
+body{
+ position:relative;isolation:isolate;overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 50% 44%,rgba(24,49,82,.70) 0%,rgba(8,22,44,.94) 56%,#061329 100%),
+  linear-gradient(145deg,#091a34,#0b1c37 58%,#07142a)!important;
+ background-attachment:fixed!important;
+}
+body:before{
+ content:"";position:fixed;z-index:-1;pointer-events:none;
+ width:min(84vw,820px);height:min(84vw,820px);
+ left:50%;top:48%;transform:translate(-50%,-50%) rotate(-7deg);
+ border:8px solid rgba(211,171,55,.72);border-radius:24%;
+ box-shadow:0 0 0 7px rgba(6,15,30,.28),0 0 38px rgba(211,171,55,.12),inset 0 0 42px rgba(211,171,55,.07);
+ opacity:.62;
+}
+body:after{
+ content:"✕     ◇     ○";position:fixed;z-index:-1;pointer-events:none;
+ left:50%;top:50%;transform:translate(-50%,-50%) rotate(-7deg);
+ width:100%;text-align:center;white-space:pre;
+ color:rgba(34,190,192,.27);font:900 clamp(36px,8vw,100px)/1 Arial,sans-serif;
+ text-shadow:0 0 25px rgba(34,190,192,.18);
+}
+.shell{
+ position:relative;isolation:isolate;
+ background:linear-gradient(145deg,rgba(8,19,37,.90),rgba(10,25,46,.86))!important;
+ border-color:rgba(210,172,59,.55)!important;
+ box-shadow:inset 0 0 0 5px rgba(11,28,49,.78),0 22px 70px #000b,0 0 42px rgba(30,174,181,.10)!important;
+}
+.shell:after{
+ top:48%!important;left:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important;
+ color:rgba(211,174,66,.11)!important;
+ font-size:clamp(54px,12vw,150px)!important;
+ text-shadow:0 0 35px rgba(25,190,190,.09)!important;
+}
+.hero{
+ min-height:310px;justify-content:center;
+ background:radial-gradient(ellipse at center,rgba(11,27,48,.26),transparent 72%);
+}
+.hero:before,.hero:after{
+ width:92px;height:92px;border-width:4px;
+ filter:drop-shadow(0 0 12px rgba(32,190,190,.35));
+}
+.hero:before{left:8%;top:24px;border-color:rgba(32,190,190,.72);border-right-color:transparent;border-bottom-color:transparent}
+.hero:after{right:8%;bottom:22px;border-color:rgba(210,171,55,.8);border-left-color:transparent;border-top-color:transparent}
+.logo{
+ color:#d5ae42!important;
+ text-shadow:0 3px 0 #634c16,0 8px 18px #000,0 0 28px rgba(211,174,66,.28)!important;
+}
+.logo span{color:#edf4fa!important}
+.brand{color:#f2f5f8!important;text-shadow:0 3px 14px #000!important}
+.brand b,.footer-brand span{color:#25b9ba!important}
+.tagline{color:#c6d5e4!important}
+.stage,.status-panel{background:rgba(5,17,33,.88)!important;border-color:rgba(69,91,112,.82)!important;backdrop-filter:blur(4px)}
+.fw{background:linear-gradient(145deg,rgba(22,43,65,.96),rgba(7,20,37,.98))!important;border-color:#435b70!important}
+.fw:focus,.fw.active{border-color:#d4ad43!important;box-shadow:0 0 0 1px #d4ad43,0 0 22px rgba(212,173,67,.2)!important}
+@media(max-width:650px){
+ .hero{min-height:240px}
+ body:before{width:88vw;height:88vw;border-width:5px;border-radius:22%}
+ .hero:before,.hero:after{width:48px;height:48px}
+}
