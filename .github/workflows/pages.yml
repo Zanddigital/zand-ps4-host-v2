@@ -633,6 +633,66 @@ jobs:
           )
           firmware.write_text(s, encoding="utf-8")
 
+          # Wobkot menu uses its own firmware-specific AppCache manifest.
+          # This removes exploit engines that cannot be selected in Wobkot mode,
+          # while retaining the common UI, Wobkot runtime, GoldHEN and firmware patches.
+          manifest_dir = root / "includes/caches/manifest"
+          cache_dir = root / "includes/caches"
+          wobkot_excludes = {
+              "9xx": ("../../../src/psfree-lapse/", "../../../src/cssfontface/", "../../../src/kpatches/psfree-lapse/"),
+              "10xx": ("../../../src/cssfontface/", "../../../src/slopkit/"),
+              "11xx": ("../../../src/cssfontface/", "../../../src/slopkit/"),
+              "12xx": ("../../../src/slopkit/", "../../../src/relapse/"),
+              "1300": ("../../../src/slopkit/", "../../../src/relapse/"),
+              "1302-1352": ("../../../src/relapse/",),
+              "140x": ("../../../src/slopkit-afterglow/",),
+          }
+          for family, excluded_prefixes in wobkot_excludes.items():
+              source_manifest = manifest_dir / (family + ".manifest")
+              if not source_manifest.exists():
+                  continue
+              manifest_text = source_manifest.read_text(encoding="utf-8")
+              kept_lines = []
+              for line in manifest_text.splitlines():
+                  if any(line.startswith(prefix) for prefix in excluded_prefixes):
+                      continue
+                  kept_lines.append(line)
+              # Give the Wobkot cache its own revision so PS4 AppCache cannot reuse
+              # a previous mixed-chain cache under the same manifest URL.
+              kept_lines[1] = "# ZAND Wobkot-only offline cache " + family + " 2026-12-25"
+              wobkot_manifest = manifest_dir / (family + "-wobkot.manifest")
+              wobkot_manifest.write_text("\n".join(kept_lines).rstrip() + "\n", encoding="utf-8")
+
+              source_page = cache_dir / ("cache" + family + ".html")
+              if source_page.exists():
+                  page_text = source_page.read_text(encoding="utf-8")
+                  page_text = re.sub(
+                      r'manifest="manifest/[^"]+"',
+                      'manifest="manifest/' + family + '-wobkot.manifest"',
+                      page_text,
+                      count=1
+                  )
+                  (cache_dir / ("cache" + family + "-wobkot.html")).write_text(page_text, encoding="utf-8")
+
+          # Select the smaller Wobkot-specific cache only when the user chose the
+          # Wobkot/unified route; independent firmware routes keep their normal manifests.
+          s = firmware.read_text(encoding="utf-8")
+          s = s.replace(
+              "    var matchedPage = 'cachePayloads.html';",
+              """    var zandWobkotCache = false;
+              try { zandWobkotCache = localStorage.getItem('zandWobkotMode') === 'true'; } catch (e) {}
+              if (zandWobkotCache && fwVersion >= 9.00 && fwVersion <= 14.02) {
+                  for (var w = 0; w < routes.length; w++) {
+                      if (fwVersion >= routes[w].min && fwVersion <= routes[w].max && routes[w].min >= 9.00) {
+                          return './includes/caches/' + routes[w].page.replace('.html', '-wobkot.html');
+                      }
+                  }
+              }
+              var matchedPage = 'cachePayloads.html';""",
+              1
+          )
+          firmware.write_text(s, encoding="utf-8")
+
           checkfw = root / "includes/js/checkFw.js"
           s = checkfw.read_text(encoding="utf-8")
           s = s.replace(
