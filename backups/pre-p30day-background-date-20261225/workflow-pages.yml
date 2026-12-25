@@ -1,0 +1,890 @@
+name: Deploy ZAND DIGITAL PS4 Host
+# ZAND UI v2 + 14.04 public-release review 2026-12-18; no new firmware execution route enabled.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate ZAND launcher scripts
+        run: |
+          set -euo pipefail
+          node --check sw.js
+          for file in hosts/*/host.js; do node --check "$file"; done
+      - name: Vendor firmware engine into all five local routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          UPSTREAM_SHA="df37e9510f569dd1ae0923be3226b85a724e9c1c"
+          git clone --filter=blob:none https://github.com/ArabPixel/WebKitty.git /tmp/webkitty
+          git -C /tmp/webkitty fetch --depth=1 origin "$UPSTREAM_SHA"
+          git -C /tmp/webkitty checkout --detach "$UPSTREAM_SHA"
+
+          # Fetch the genuine upstream GoldHEN v2.4b18 release asset.
+          # This release only supports its explicitly documented firmware list;
+          # the engine UI below hides GoldHEN on every other firmware.
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          curl --fail --location --retry 3 \
+            https://github.com/GoldHEN/GoldHEN/releases/download/2.4b18/GoldHEN_v2.4b18.7z \
+            --output /tmp/GoldHEN_v2.4b18.7z
+          mkdir -p /tmp/goldhen-extract
+          7z x -y -o/tmp/goldhen-extract /tmp/GoldHEN_v2.4b18.7z
+          mapfile -t GOLDHEN_FILES < <(find /tmp/goldhen-extract -type f -iname '*goldhen*.bin')
+          if [ "${#GOLDHEN_FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one GoldHEN binary in the official release archive."
+            find /tmp/goldhen-extract -type f -maxdepth 5 -print
+            exit 1
+          fi
+          test "$(stat -c%s "${GOLDHEN_FILES[0]}")" -gt 100000
+          cp "${GOLDHEN_FILES[0]}" /tmp/goldhen_v2.4b18.bin
+          sha256sum /tmp/goldhen_v2.4b18.bin
+
+          for route in hosts/fw-900 hosts/fw-1000-1100 hosts/fw-1252-1300 hosts/fw-1360-1402 hosts/fw-unified-500-1402; do
+            mkdir -p "$route/engine"
+            rsync -a --delete \
+              --exclude='.git' \
+              --exclude='CNAME' \
+              --exclude='includes/payloads/HEN/goldhen*.bin' \
+              /tmp/webkitty/ "$route/engine/"
+
+            mkdir -p "$route/engine/includes/payloads/HEN"
+            cp /tmp/goldhen_v2.4b18.bin "$route/engine/includes/payloads/HEN/goldhen_v2.4b18.bin"
+
+            python3 - "$route/engine" <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          root = Path(sys.argv[1])
+          index = root / "index.html"
+          html = index.read_text(encoding="utf-8")
+
+          html = re.sub(
+              r'\s*// redirect to http request[\s\S]*?(?=\n\s*</script>)',
+              '\n        // ZAND: runtime stays on this origin; no third-party host redirect.\n',
+              html,
+              count=1
+          )
+
+          marker = """var savedTheme = localStorage.getItem('theme') || "index";"""
+          inject = (
+              "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');\n"
+              "        localStorage.setItem('autoJbTimer', '0');\n        "
+          )
+          if marker in html:
+              html = html.replace(marker, inject + marker, 1)
+
+          html = html.replace("<title>WebKitty</title>", "<title>ZAND DIGITAL | PS4 Host</title>")
+          html = html.replace('content="ArabPixel"', 'content="ZAND DIGITAL; upstream credits in README"')
+
+          warning = (
+              '<div id="zand-goldhen-warning" style="margin:12px;padding:16px 18px;border:1px solid #3b6685;'
+              'border-radius:12px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;'
+              'font:17px/2.1 Tahoma,Arial,sans-serif;text-align:right;direction:rtl">'
+              '<strong style="display:block;color:#8fd3ff;font-size:15px;margin-bottom:8px">اطلاعیه مهم میزبان ZAND DIGITAL</strong>'
+              '<ul style="margin:0;padding:0 20px 0 0">'
+              '<li style="margin:5px 0">درصورتی که با خطا مواجه شدید، دوباره تلاش نکنید؛ فقط کنسول را ری‌استارت کنید و سپس دوباره تلاش کنید.</li>'
+              '<li style="margin:5px 0">این هاست در فریمورهای ۵.۰۰ تا ۱۴.۰۲ هیچ نیازی به فلش ندارند.</li>'
+              '<li style="margin:5px 0">در فریمورهای سازگار، GoldHEN پس از چند ثانیه به‌صورت خودکار بارگذاری می‌شود.</li>'
+              '</ul></div>'
+          )
+          brand = (
+              '<header class="zand-host-brand" aria-label="ZAND DIGITAL">'
+              '<div class="zand-host-brand-name">ZANDDIGITAL</div>'
+              '<div class="zand-host-brand-sub">PS4 HOST <span>•</span> طراحی: معین</div>'
+              '</header>'
+          )
+          html = html.replace(
+              '<body class="bg-gray-900 text-white">',
+              '<body class="bg-gray-900 text-white">\n' + brand + warning,
+              1
+          )
+
+          tail = """<script>
+          fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin', {method:'HEAD', cache:'no-store'})
+            .then(r => {
+              if (!r.ok) {
+                var warning = document.getElementById('zand-goldhen-warning');
+                if (warning) warning.textContent = 'فایل رسمی GoldHEN در این میزبان پیدا نشد؛ اجرای خودکار غیرفعال است.';
+              }
+            })
+            .catch(() => {});
+          </script>"""
+          html = html.replace("</body>", tail + "\n</body>", 1)
+          index.write_text(html, encoding="utf-8")
+
+          # Keep the three ZAND tips dominant and put command output in a compact framed monitor.
+          ui_css = """
+          /* ZAND DIGITAL UI sizing v2 - larger tips, compact command frame - 2026-12-17 */
+          /* ZAND DIGITAL unified gaming theme — injected into every firmware route */
+          body {
+            position: relative !important;
+            min-height: 100vh !important;
+            color: #eef4fa !important;
+            background: radial-gradient(ellipse at 50% 34%,rgba(24,52,82,.94) 0%,rgba(9,25,47,.98) 56%,#061326 100%) !important;
+            background-attachment: fixed !important;
+          }
+          body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: .42;
+            background-image:
+              linear-gradient(32deg,transparent 47%,rgba(32,184,184,.22) 48%,transparent 49%),
+              linear-gradient(145deg,transparent 18%,rgba(210,171,62,.20) 19%,transparent 20%),
+              repeating-linear-gradient(135deg,transparent 0 84px,rgba(42,91,126,.08) 85px 87px,transparent 88px 168px);
+          }
+          body::after {
+            content: "ZANDDIGITAL";
+            position: fixed;
+            z-index: 0;
+            left: 50%;
+            top: 52%;
+            transform: translate(-50%,-50%) rotate(-9deg);
+            white-space: nowrap;
+            pointer-events: none;
+            color: rgba(211,174,66,.055);
+            font: 900 clamp(48px,11vw,138px)/1 Arial,sans-serif;
+            letter-spacing: 3px;
+            text-shadow: 0 0 34px rgba(32,184,184,.06);
+          }
+          .mainContainer { position: relative !important; z-index: 1 !important; background: transparent !important; }
+          .zand-host-brand {
+            position: relative;
+            z-index: 2;
+            width: calc(100% - 32px);
+            max-width: 1080px;
+            margin: 22px auto 10px;
+            padding: 18px 16px 14px;
+            text-align: center;
+            direction: rtl;
+            border: 1px solid rgba(205,166,57,.48);
+            border-radius: 15px;
+            background: linear-gradient(135deg,rgba(8,20,38,.88),rgba(14,34,57,.82));
+            box-shadow: 0 12px 32px rgba(0,0,0,.28),inset 0 0 22px rgba(32,184,184,.055);
+          }
+          .zand-host-brand-name {
+            color: #d7b34b;
+            font: 900 clamp(26px,5vw,44px)/1.2 Arial,Tahoma,sans-serif;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 0 #594719,0 6px 16px #000b;
+          }
+          .zand-host-brand-sub {
+            margin-top: 7px;
+            color: #e7eef6;
+            font: 700 13px/1.8 Tahoma,Arial,sans-serif;
+            letter-spacing: .4px;
+          }
+          .zand-host-brand-sub span { color: #25b7b7; padding: 0 5px; }
+          #zand-goldhen-warning {
+            position: relative !important;
+            z-index: 2 !important;
+            background: linear-gradient(145deg,rgba(14,35,57,.96),rgba(7,20,36,.96)) !important;
+            border-color: rgba(37,183,183,.55) !important;
+          }
+          #zand-goldhen-warning > strong { color: #e0bd55 !important; }
+          #exploit-main-screen,#initial-screen { position: relative !important; z-index: 1 !important; }
+          #exploit-status-panel,#payloadsSection,.tabs,.modal-content { border-color: rgba(202,166,65,.35) !important; }
+          @media (max-width:708px) {
+            .zand-host-brand { margin: 14px auto 8px; padding: 14px 10px 11px; }
+            .zand-host-brand-name { letter-spacing: 1px; }
+            .zand-host-brand-sub { font-size: 11px; }
+          }
+          #zand-goldhen-warning {
+            display: block !important;
+            width: calc(100% - 48px) !important;
+            margin: 22px 24px 28px !important;
+            padding: 36px 42px !important;
+            border: 2px solid #47718e !important;
+            border-radius: 16px !important;
+            box-shadow: 0 12px 34px #0007, inset 0 0 22px #1a456322 !important;
+          }
+          #zand-goldhen-warning > strong { font-size: 25px !important; margin-bottom: 16px !important; }
+          #zand-goldhen-warning ul { padding-right: 32px !important; }
+          #zand-goldhen-warning li {
+            font-size: 22px !important;
+            line-height: 2.15 !important;
+            margin: 15px 0 !important;
+          }
+          #exploit-main-screen { padding: 0 16px 20px !important; }
+          #exploitContainer { gap: 12px !important; }
+          #exploit-status-panel {
+            padding: 10px !important;
+            border: 1px solid #35566d !important;
+            border-radius: 12px !important;
+            box-shadow: inset 0 0 0 1px #172f42 !important;
+          }
+          #exploit-status-panel h2 { font-size: 14px !important; margin-bottom: 6px !important; }
+          #DebugConsole {
+            position: relative !important;
+            flex: 0 0 86px !important;
+            min-height: 72px !important;
+            max-height: 86px !important;
+            padding: 7px 9px !important;
+            margin: 0 0 5px !important;
+            border: 1px solid #3b6685 !important;
+            border-radius: 9px !important;
+            background: linear-gradient(145deg,#050c13,#0b1925) !important;
+            box-shadow: inset 0 0 12px #000b !important;
+          }
+          #DebugConsole::before {
+            content: "پنل اجرای فرمان‌ها";
+            display: block;
+            color: #8fd3ff;
+            font: 700 11px/1.5 Tahoma,Arial,sans-serif;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #294052;
+          }
+          #DebugConsole pre { font-size: 9px !important; line-height: 1.4 !important; margin: 0 !important; }
+          #exploit-status-panel > * + * { margin-top: 6px !important; }
+          #henSelection { gap: 5px !important; }
+          #henSelection label { padding: 4px 6px !important; }
+          #henSelection span { font-size: 11px !important; }
+          #exploitActions { gap: 5px !important; }
+          #exploitRun { min-height: 32px !important; padding: 6px 9px !important; font-size: 11px !important; }
+          #autoJbTempStop { padding: 5px 8px !important; font-size: 10px !important; }
+          #payloadsSection { padding: 12px !important; }
+          @media (max-width: 708px) {
+            #zand-goldhen-warning {
+              width: calc(100% - 20px) !important;
+              margin: 12px 10px 18px !important;
+              padding: 24px 20px !important;
+            }
+            #zand-goldhen-warning > strong { font-size: 21px !important; }
+            #zand-goldhen-warning ul { padding-right: 24px !important; }
+            #zand-goldhen-warning li { font-size: 18px !important; line-height: 2 !important; margin: 12px 0 !important; }
+            #DebugConsole { flex-basis: 82px !important; min-height: 68px !important; max-height: 82px !important; }
+            #exploit-status-panel { padding: 8px !important; }
+            #exploit-main-screen { padding: 0 8px 14px !important; }
+          }
+          """
+          for layout_name in ("index.css", "compact.css"):
+              layout_path = root / "includes/css/layouts" / layout_name
+              if layout_path.exists():
+                  css = layout_path.read_text(encoding="utf-8")
+                  if "ZAND DIGITAL UI sizing v2" not in css:
+                      css += "\n" + ui_css
+                  layout_path.write_text(css, encoding="utf-8")
+
+          # ZAND DIGITAL engine theme: inject independently of upstream body classes/layout selection.
+          # This fixes the previous fragile exact <body class="..."> replacement.
+          theme_css = root / "includes/css/zand-theme.css"
+          theme_css.parent.mkdir(parents=True, exist_ok=True)
+          theme_css.write_text("""/* ZAND DIGITAL unified firmware theme — 2026-12-24 */
+          html, body { min-height:100% !important; background:#06152a !important; }
+          body {
+            position:relative !important; min-height:100vh !important; color:#eef4fa !important;
+            background:
+              radial-gradient(ellipse at 50% 35%,rgba(25,53,85,.96),rgba(8,23,45,.98) 58%,#050f20 100%) fixed !important;
+            background-attachment:fixed !important;
+          }
+          body::before {
+            content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.55;
+            background-image:
+              linear-gradient(32deg,transparent 47%,rgba(32,184,184,.20) 48%,transparent 49%),
+              linear-gradient(145deg,transparent 18%,rgba(210,171,62,.18) 19%,transparent 20%),
+              repeating-linear-gradient(135deg,transparent 0 84px,rgba(42,91,126,.09) 85px 87px,transparent 88px 168px);
+          }
+          body::after {
+            content:"ZANDDIGITAL"; position:fixed; z-index:0; left:50%; top:52%;
+            transform:translate(-50%,-50%) rotate(-9deg); white-space:nowrap; pointer-events:none;
+            color:rgba(211,174,66,.065); font:900 clamp(48px,11vw,138px)/1 Arial,sans-serif;
+            letter-spacing:3px; text-shadow:0 0 34px rgba(32,184,184,.07);
+          }
+          body > * { position:relative; z-index:1; }
+          .mainContainer { position:relative !important; z-index:1 !important; background:transparent !important; }
+          .zand-host-brand {
+            position:relative; z-index:5; width:calc(100% - 32px); max-width:1080px;
+            margin:20px auto 12px; padding:18px 16px 14px; text-align:center; direction:rtl;
+            border:1px solid rgba(205,166,57,.55); border-radius:15px;
+            background:linear-gradient(135deg,rgba(8,20,38,.94),rgba(14,34,57,.90));
+            box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 0 22px rgba(32,184,184,.07);
+          }
+          .zand-host-brand-name {
+            color:#d7b34b; font:900 clamp(26px,5vw,44px)/1.2 Arial,Tahoma,sans-serif;
+            letter-spacing:2px; text-shadow:0 2px 0 #594719,0 6px 16px #000b;
+          }
+          .zand-host-brand-sub { margin-top:7px; color:#e7eef6; font:700 13px/1.8 Tahoma,Arial,sans-serif; }
+          .zand-host-brand-sub span { color:#25b7b7; padding:0 5px; }
+          #zand-goldhen-warning { position:relative !important; z-index:4 !important;
+            background:linear-gradient(145deg,rgba(14,35,57,.97),rgba(7,20,36,.97)) !important;
+            border-color:rgba(37,183,183,.60) !important; }
+          #zand-goldhen-warning > strong { color:#e0bd55 !important; }
+          #exploit-main-screen,#initial-screen,#exploit-status-panel,#payloadsSection {
+            position:relative !important; z-index:1 !important;
+          }
+          #exploit-status-panel,#payloadsSection,.tabs,.modal-content {
+            border-color:rgba(202,166,65,.40) !important;
+          }
+          @media(max-width:708px) {
+            .zand-host-brand { margin:12px auto 8px; padding:14px 10px 11px; }
+            .zand-host-brand-name { letter-spacing:1px; }
+            .zand-host-brand-sub { font-size:11px; }
+          }
+          """, encoding="utf-8")
+
+          # Link the stylesheet on every firmware page, regardless of selected upstream layout.
+          if 'zand-theme.css' not in html:
+              html = html.replace("</head>", '<link rel="stylesheet" href="./includes/css/zand-theme.css?v=20261224">\n</head>', 1)
+          # Insert the brand block using a tolerant body-tag match, not a brittle exact class string.
+          if 'class="zand-host-brand"' not in html:
+              body_tag = re.search(r'<body\b[^>]*>', html, flags=re.I)
+              if body_tag:
+                  html = html[:body_tag.end()] + "\n" + brand + warning + html[body_tag.end():]
+          index.write_text(html, encoding="utf-8")
+
+          # Include the new stylesheet in every firmware AppCache and bump its revision.
+          for manifest in (root / "includes/caches/manifest").glob("*.manifest"):
+              ms = manifest.read_text(encoding="utf-8")
+              ms = re.sub(r"^CACHE MANIFEST\n#[^\n]*",
+                          "CACHE MANIFEST\n# ZAND DIGITAL engine theme + lean offline cache 2026-12-24",
+                          ms, count=1)
+              if "../../../includes/css/zand-theme.css" not in ms:
+                  ms = ms.replace("CACHE:\n", "CACHE:\n../../../includes/css/zand-theme.css\n", 1)
+              manifest.write_text(ms, encoding="utf-8")
+
+          # Replace upstream's dangling multi-version selector with the one
+          # verified official release asset actually shipped by this build.
+          hens = root / "includes/js/HENs.js"
+          hens.write_text("""var GOLDHEN_VERSIONS = {
+              'GHv2.4b18': 'goldhen_v2.4b18.bin'
+          };
+          var GOLDHEN_DEFAULT = 'GHv2.4b18';
+          var GOLDHEN_SUPPORTED_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
+          var HEN_BASE_PATH = './includes/payloads/HEN/';
+          var DEFAULT_HEN = "GoldHEN";
+
+          function isGoldHENFirmwareSupported(fw) {
+              var n = Number(parseFloat(fw));
+              return GOLDHEN_SUPPORTED_FW.some(function (v) { return Math.abs(v - n) < 0.001; });
+          }
+          function GoldHEN() {
+              var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+              if (!GOLDHEN_VERSIONS[version]) version = GOLDHEN_DEFAULT;
+              storage.session.set('payload_path', HEN_BASE_PATH + GOLDHEN_VERSIONS[version]);
+          }
+          function PS4HEN() {
+              var fw = getPs4FwVersion();
+              var file = (fw == 4.74) ? "PS4HEN-474.bin" : ((fw == 4.55) ? "PS4HEN-455.bin" : "PS4HEN.bin");
+              storage.session.set('payload_path', HEN_BASE_PATH + file);
+          }
+          function nexHEN() {
+              storage.session.set('payload_path', HEN_BASE_PATH + 'nexHEN-ps4.bin');
+          }
+          function chooseHEN() {
+              if (user.currentJbFlavor === 'PS4HEN') PS4HEN();
+              else if (user.currentJbFlavor === 'nexHEN') nexHEN();
+              else GoldHEN();
+          }
+          function isGoldHENVersionAllowed(version) {
+              return version === GOLDHEN_DEFAULT && isGoldHENFirmwareSupported(getPs4FwVersion());
+          }
+          function setGoldHENVer(value) {
+              if (!isGoldHENVersionAllowed(value)) {
+                  alert(window.lang.unsupportedFirmware + user.ps4Fw);
+                  value = GOLDHEN_DEFAULT;
+              }
+              storage.set('GHVer', value);
+          }
+          function loadGoldHENVer() {
+              var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+              if (!GOLDHEN_VERSIONS[version]) version = GOLDHEN_DEFAULT;
+              var radio = document.querySelector('input[name="goldhen"][value="' + version + '"]');
+              if (radio) radio.checked = true;
+          }
+          function saveJbFlavor(name, value) {
+              storage.set('jailbreakFlavor', value);
+              var otherName = (name === 'hen') ? 'hen2' : 'hen';
+              var other = document.querySelector('input[name="' + otherName + '"][value="' + value + '"]');
+              if (other) other.checked = true;
+              user.currentJbFlavor = value;
+              chooseHEN();
+          }
+          function loadJbFlavor() {
+              var flavor = user.currentJbFlavor || DEFAULT_HEN;
+              ['hen', 'hen2'].forEach(function (name) {
+                  var radio = document.querySelector('input[name="' + name + '"][value="' + flavor + '"]');
+                  if (radio) radio.checked = true;
+              });
+          }
+          function updateHenFlavorVisibility(fwVersion) {
+              var fw = parseFloat(fwVersion);
+              if (isNaN(fw)) return;
+              var hideGold = !isGoldHENFirmwareSupported(fw);
+              var hideNex = (fw > commonMax || fw < 4.74);
+              var hidePS4 = (fw > commonMax && fw != 4.55 && fw != 4.74);
+              ['goldhen-label-initial', 'goldhen-label-exploit', 'chooseGoldHEN'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hideGold);
+              });
+              ['nexHEN-label-initial', 'nexHEN-label-exploit'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hideNex);
+              });
+              ['PS4HEN-label-initial', 'PS4HEN-label-exploit'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hidePS4);
+              });
+              if (hideGold) {
+                  var inputs = document.querySelectorAll('input[name="hen"][value="PS4HEN"], input[name="hen2"][value="PS4HEN"]');
+                  for (var i = 0; i < inputs.length; i++) inputs[i].checked = true;
+                  user.currentJbFlavor = 'PS4HEN';
+                  storage.set('jailbreakFlavor', 'PS4HEN');
+                  PS4HEN();
+              }
+          }
+          """, encoding="utf-8")
+
+          # Present only the official release actually included in this host.
+          html = re.sub(r'<details>\s*<summary>Other versions</summary>[\s\S]*?</details>', '', html, count=1)
+          html = html.replace('GHv2.4b18.14', 'GHv2.4b18')
+          html = html.replace('GoldHEN v2.4b18.14', 'GoldHEN v2.4b18 (official)')
+          html = html.replace(
+              'فایل رسمی GoldHEN در بستهٔ میزبان قرار ندارد؛ اجرای خودکار تا افزودن فایل رسمی و سازگار غیرفعال است.',
+              'GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.'
+          )
+          html = html.replace(
+              "fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin'",
+              "fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin'"
+          )
+          # Persist the final banner and simplified one-version selector.
+          index.write_text(html, encoding="utf-8")
+
+          initial = root / "includes/js/initial.js"
+          if initial.exists():
+              s = initial.read_text(encoding="utf-8")
+              s = s.replace('var projectName = "WebKitty";', 'var projectName = "ZAND DIGITAL";')
+              s = s.replace('var defaultAutoJbTimer = 5;', 'var defaultAutoJbTimer = 0;')
+              initial.write_text(s, encoding="utf-8")
+
+          has_goldhen = (root / "includes/payloads/HEN/goldhen_v2.4b18.bin").exists()
+          manifest_dir = root / "includes/caches/manifest"
+          if manifest_dir.exists():
+              for manifest in manifest_dir.glob("*.manifest"):
+                  s = manifest.read_text(encoding="utf-8")
+                  s = re.sub(
+                      r"^CACHE MANIFEST\n#[^\n]*",
+                      "CACHE MANIFEST\n# ZAND UI layout v2 - larger tips and compact command frame 2026-12-17",
+                      s,
+                      count=1
+                  )
+                  s = re.sub(r'^.*goldhen[^\n]*\n', '', s, flags=re.I | re.M)
+                  if has_goldhen and "../../../includes/payloads/HEN/goldhen_v2.4b18.bin" not in s:
+                      s = s.replace("CACHE:\n", "CACHE:\n../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n", 1)
+                  # AppCache NETWORK is a terminal section. Remove every old copy,
+                  # including malformed duplicate headers, before writing one clean section.
+                  s = re.sub(r'(?ms)\nNETWORK:\s*\n.*\Z', '', s)
+                  # ZAND fast offline core cache: keep engine/UI and official GoldHEN only.
+                  # Optional payload packs remain network-loadable via NETWORK:* when online.
+                  s = re.sub(
+                      r'^\.\./\.\./\.\./includes/payloads/(?:Bins|Linux|Homebrew|Legacy)/[^\n]*\n',
+                      '',
+                      s,
+                      flags=re.M
+                  )
+                  s = re.sub(
+                      r'^\.\./\.\./\.\./includes/payloads/HEN/(?!goldhen_v2\.4b18\.bin$)[^\n]*\n',
+                      '',
+                      s,
+                      flags=re.M
+                  )
+                  # Permit uncached optional payloads to load from the network while online.
+                  s = s.rstrip() + "\nNETWORK:\n*\n"
+                  if s.count("\nNETWORK:\n") != 1 or not s.endswith("\nNETWORK:\n*\n"):
+                      raise SystemExit(f"Invalid/duplicate AppCache NETWORK section: {manifest}")
+                  manifest.write_text(s, encoding="utf-8")
+
+          # Shorten only the post-cache handoff delay; jailbreak timers are untouched.
+          for route in (Path("hosts/fw-900/engine"), Path("hosts/fw-1000-1100/engine"),
+                        Path("hosts/fw-1252-1300/engine"), Path("hosts/fw-1360-1402/engine"),
+                        Path("hosts/fw-unified-500-1402/engine")):
+              cache_page = route / "cache.html"
+              if cache_page.exists():
+                  html = cache_page.read_text(encoding="utf-8")
+                  html = html.replace("}, 1000);", "}, 250);").replace("}, 800);", "}, 250);")
+                  cache_page.write_text(html, encoding="utf-8")
+
+              # Prefer the Wobkot Lapse route on FW10.00–11.52; reserve Afterglow for 12.00+.
+              fwjs = route / "includes/js/firmware.js"
+              if fwjs.exists():
+                  s = fwjs.read_text(encoding="utf-8")
+                  s = s.replace(
+                      "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   false,",
+                      "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   true,\n        prefMin:     10.00,\n        prefMax:     11.52,"
+                  )
+                  s = s.replace(
+                      "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     10.00,",
+                      "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     12.00,"
+                  )
+                  fwjs.write_text(s, encoding="utf-8")
+
+          # Force firmware-specific offline caches to reload the Wobkot routing logic.
+          for name in ("9xx", "10xx", "11xx", "12xx", "1300", "1302-1352", "140x"):
+              route_manifest = root / "includes/caches/manifest" / (name + ".manifest")
+              if route_manifest.exists():
+                  s = route_manifest.read_text(encoding="utf-8")
+                  s = re.sub(
+                      r"^CACHE MANIFEST\n#[^\n]*",
+                      "CACHE MANIFEST\n# ZAND lean core cache + FW10-11 Wobkot Lapse 2026-12-22",
+                      s,
+                      count=1
+                  )
+                  route_manifest.write_text(s, encoding="utf-8")
+
+          notice = root / "ZAND-VENDOR-NOTICE.md"
+          notice.write_text(
+              "# ZAND DIGITAL — Local exploit engine\n\n"
+              "This folder vendors ArabPixel/WebKitty at commit df37e9510f569dd1ae0923be3226b85a724e9c1c.\n"
+              "Upstream license: GNU AGPL-3.0. The upstream LICENSE and README are retained.\n"
+              "The upstream runtime redirect is removed; files are served from this ZAND DIGITAL origin.\n\n"
+              "GoldHEN binary files are not mirrored because a separate redistribution grant was not confirmed.\n",
+              encoding="utf-8"
+          )
+          PY
+          done
+
+          # Reapply ZAND firmware-specific GoldHEN and Relapse settings after vendor sync.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("hosts/fw-unified-500-1402/engine")
+          index = root / "index.html"
+          html = index.read_text(encoding="utf-8")
+          html = html.replace(
+              "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
+              "if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
+          )
+          html = html.replace(
+              "GoldHEN رسمی v2.4b18 فقط برای فریمورهای 5.05، 6.71/6.72، 9.00، 9.60، 10.00/10.01، 10.50، 10.70/10.71 و 11.00 فعال است. در فریمورهای دیگر این گزینه به‌صورت خودکار غیرفعال می‌شود.",
+              "GoldHEN رسمی برای فریمورهای پشتیبانی‌شده تا 11.00 و از شاخه Relapse با payload محلی برای 13.02، 13.50 و 13.52 فعال می‌شود. در نسخه‌های دیگر اجرای خودکار GoldHEN غیرفعال است."
+          )
+          html = html.replace(
+              '<div id="zand-goldhen-warning"',
+              '<a href="../../../index.html?choose=1" style="position:fixed;top:8px;left:8px;z-index:10001;padding:9px 12px;border:1px solid #71869a;border-radius:8px;background:#102234;color:#fff;text-decoration:none;font:12px Tahoma">انتخاب فریمور دیگر</a>\n<div id="zand-goldhen-warning"',
+              1
+          )
+          index.write_text(html, encoding="utf-8")
+
+          # GoldHEN v2.4b18 is verified for these two firmware routes.
+          for rel in ("hosts/fw-900/engine/index.html", "hosts/fw-1000-1100/engine/index.html"):
+              page = Path(rel)
+              source = page.read_text(encoding="utf-8")
+              source = source.replace(
+                  "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
+                  "if (/PlayStation 4/i.test(navigator.userAgent)) localStorage.setItem('autoJb', 'true');\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
+              )
+              page.write_text(source, encoding="utf-8")
+
+          hens = root / "includes/js/HENs.js"
+          s = hens.read_text(encoding="utf-8")
+          s = s.replace(
+              "'GHv2.4b18': 'goldhen_v2.4b18.bin'",
+              "'GHv2.4b18': 'goldhen_v2.4b18.bin',\n    'GHv2.4b18.12': 'goldhen_v2.4b18.12.bin'"
+          )
+          s = s.replace(
+              "10.70, 10.71, 11.00];",
+              "10.70, 10.71, 11.00, 13.02, 13.50, 13.52];"
+          )
+          s = re.sub(
+              r"function GoldHEN\(\) \{\s*var version = storage.getString\('GHVer', GOLDHEN_DEFAULT\);",
+              "function GoldHEN() {\n    var fw = parseFloat(getPs4FwVersion());\n    var version = (fw === 13.02 || fw === 13.50 || fw === 13.52) ? 'GHv2.4b18.12' : storage.getString('GHVer', GOLDHEN_DEFAULT);",
+              s,
+              count=1
+          )
+          s = s.replace(
+              "    if (hideGold) {\n        var inputs",
+              "    if (!hideGold) {\n        user.currentJbFlavor = 'GoldHEN';\n        storage.set('jailbreakFlavor', 'GoldHEN');\n        GoldHEN();\n    }\n    if (hideGold) {\n        storage.set('autoJb', false);\n        var inputs"
+          )
+          hens.write_text(s, encoding="utf-8")
+
+          firmware = root / "includes/js/firmware.js"
+          s = firmware.read_text(encoding="utf-8")
+          s = re.sub(
+              r"(label:\s*'Slopkit Relapse',\s*min:\s*12\.50,\s*max:\s*13\.52,\s*)isDefault:\s*false,",
+              r"\1isDefault:   true,\n        prefMin:     12.50,\n        prefMax:     13.52,",
+              s,
+              count=1
+          )
+          s = re.sub(
+              r"(label:\s*'Wobkot Afterglow',[\s\S]*?prefMin:\s*)10\.00,",
+              r"\1 13.60,",
+              s,
+              count=1
+          )
+          s = s.replace(
+              "    // Check if selected exploit chain is supported",
+              "    // Prefer Relapse for 12.50–13.52 even if a different broad-range chain was saved.\n    if (fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {\n        user.exploitChain = EXPLOIT_CHAINS.RELAPSE;\n        if (typeof exploitChain === 'function') exploitChain(user.exploitChain);\n    }\n\n    // Check if selected chain is supported",
+              1
+          )
+          firmware.write_text(s, encoding="utf-8")
+
+          # Wobkot menu uses its own firmware-specific AppCache manifest.
+          # This removes exploit engines that cannot be selected in Wobkot mode,
+          # while retaining the common UI, Wobkot runtime, GoldHEN and firmware patches.
+          manifest_dir = root / "includes/caches/manifest"
+          cache_dir = root / "includes/caches"
+          wobkot_excludes = {
+              "9xx": ("../../../src/psfree-lapse/", "../../../src/cssfontface/", "../../../src/kpatches/psfree-lapse/"),
+              "10xx": ("../../../src/cssfontface/", "../../../src/slopkit/"),
+              "11xx": ("../../../src/cssfontface/", "../../../src/slopkit/"),
+              "12xx": ("../../../src/slopkit/", "../../../src/relapse/"),
+              "1300": ("../../../src/slopkit/", "../../../src/relapse/"),
+              "1302-1352": ("../../../src/relapse/",),
+              "140x": ("../../../src/slopkit-afterglow/",),
+          }
+          for family, excluded_prefixes in wobkot_excludes.items():
+              source_manifest = manifest_dir / (family + ".manifest")
+              if not source_manifest.exists():
+                  continue
+              manifest_text = source_manifest.read_text(encoding="utf-8")
+              kept_lines = []
+              for line in manifest_text.splitlines():
+                  if any(line.startswith(prefix) for prefix in excluded_prefixes):
+                      continue
+                  kept_lines.append(line)
+              # Give the Wobkot cache its own revision so PS4 AppCache cannot reuse
+              # a previous mixed-chain cache under the same manifest URL.
+              kept_lines[1] = "# ZAND Wobkot-only offline cache " + family + " 2026-12-25"
+              wobkot_manifest = manifest_dir / (family + "-wobkot.manifest")
+              wobkot_manifest.write_text("\n".join(kept_lines).rstrip() + "\n", encoding="utf-8")
+
+              source_page = cache_dir / ("cache" + family + ".html")
+              if source_page.exists():
+                  page_text = source_page.read_text(encoding="utf-8")
+                  page_text = re.sub(
+                      r'manifest="manifest/[^"]+"',
+                      'manifest="manifest/' + family + '-wobkot.manifest"',
+                      page_text,
+                      count=1
+                  )
+                  (cache_dir / ("cache" + family + "-wobkot.html")).write_text(page_text, encoding="utf-8")
+
+          # Select the smaller Wobkot-specific cache only when the user chose the
+          # Wobkot/unified route; independent firmware routes keep their normal manifests.
+          s = firmware.read_text(encoding="utf-8")
+          s = s.replace(
+              "    var matchedPage = 'cachePayloads.html';",
+              """    var zandWobkotCache = false;
+              try { zandWobkotCache = localStorage.getItem('zandWobkotMode') === 'true'; } catch (e) {}
+              if (zandWobkotCache && fwVersion >= 9.00 && fwVersion <= 14.02) {
+                  for (var w = 0; w < routes.length; w++) {
+                      if (fwVersion >= routes[w].min && fwVersion <= routes[w].max && routes[w].min >= 9.00) {
+                          return './includes/caches/' + routes[w].page.replace('.html', '-wobkot.html');
+                      }
+                  }
+              }
+              var matchedPage = 'cachePayloads.html';""",
+              1
+          )
+          firmware.write_text(s, encoding="utf-8")
+
+          checkfw = root / "includes/js/checkFw.js"
+          s = checkfw.read_text(encoding="utf-8")
+          s = s.replace(
+              "    // Check if selected exploit chain is supported",
+              """    // ZAND Wobkot route: 9.00–11.52 uses Lapse; 12.00–14.02 uses Afterglow.
+              var zandWobkotMode = storage.getBoolean('zandWobkotMode', false);
+              if (zandWobkotMode && fwNum >= 9.00) {
+                  var selectedWobkotChain = fwNum < 12.00
+                      ? EXPLOIT_CHAINS.WOBKOT_LAPSE
+                      : EXPLOIT_CHAINS.WOBKOT_AFTERGLOW;
+                  if (isChainSupported(selectedWobkotChain, fwNum)) {
+                      user.exploitChain = selectedWobkotChain;
+                      if (typeof exploitChain === 'function') exploitChain(selectedWobkotChain);
+                      if (typeof log === 'function') log('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum, 'green');
+                      console.info('[ZAND DIGITAL] Wobkot route selected: ' + getChainLabel(selectedWobkotChain) + ' | FW ' + fwNum);
+                  }
+              } else if (!zandWobkotMode && fwNum >= 12.50 && fwNum <= 13.52 && user.exploitChain !== EXPLOIT_CHAINS.RELAPSE) {
+                  // Preserve the existing default Relapse route outside the Wobkot menu.
+                  user.exploitChain = EXPLOIT_CHAINS.RELAPSE;
+                  if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
+              }
+
+              // Check if selected chain is supported""",
+              1
+          )
+          checkfw.write_text(s, encoding="utf-8")
+
+          manifest = root / "includes/caches/manifest/1302-1352.manifest"
+          if manifest.exists():
+              s = manifest.read_text(encoding="utf-8")
+              s = s.replace("# v4", "# v5")
+              if "goldhen_v2.4b18.12.bin" not in s:
+                  s = s.replace(
+                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n",
+                      "../../../includes/payloads/HEN/goldhen_v2.4b18.bin\n../../../includes/payloads/HEN/goldhen_v2.4b18.12.bin\n",
+                      1
+                  )
+              manifest.write_text(s, encoding="utf-8")
+
+          notice = root / "ZAND-VENDOR-NOTICE.md"
+          if notice.exists():
+              notice.write_text(
+                  "# ZAND DIGITAL — Local exploit engine\n\n"
+                  "This folder vendors ArabPixel/WebKitty at commit df37e9510f569dd1ae0923be3226b85a724e9c1c.\n"
+                  "Upstream license: GNU AGPL-3.0. The upstream LICENSE and README are retained.\n"
+                  "ZAND-specific firmware routing and GoldHEN selection are applied after vendor sync.\n",
+                  encoding="utf-8"
+              )
+
+          PY
+
+          node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+
+          # Add the isolated 14.04 browser host from the reviewed 1.0.8 release.
+          # The upstream project explicitly documents that 14.04 still needs physical-console confirmation.
+          git clone --depth 1 --branch v1.0.8 https://github.com/patnawa/GoldhenPS4.git /tmp/zand-1404-upstream
+          (
+            cd /tmp/zand-1404-upstream
+            python3 server.py --check
+            node tools/test-host.cjs
+            node tools/test-offsets.cjs
+            node tools/test-cache-continuity.cjs
+            node tools/test-lapse-host.cjs
+            python3 tools/test-server.py
+          )
+          mkdir -p hosts/fw-1404/engine hosts/fw-1404/licenses
+          rsync -a --delete /tmp/zand-1404-upstream/dist/g2all/ hosts/fw-1404/engine/
+          cp /tmp/zand-1404-upstream/dist/img.jpg hosts/fw-1404/img.jpg
+          cp /tmp/zand-1404-upstream/dist/style.css hosts/fw-1404/style.css
+          rsync -a /tmp/zand-1404-upstream/licenses/ hosts/fw-1404/licenses/
+          cp /tmp/zand-1404-upstream/README.md hosts/fw-1404/UPSTREAM-README.md
+          cp /tmp/zand-1404-upstream/STABILITY.md hosts/fw-1404/UPSTREAM-STABILITY.md
+          cp /tmp/zand-1404-upstream/ANALYSIS.md hosts/fw-1404/UPSTREAM-ANALYSIS.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("hosts/fw-1404/engine")
+          page = root / "index.html"
+          html = page.read_text(encoding="utf-8")
+          html = html.replace("<html>", '<html manifest="slopkit.manifest">', 1)
+          html = html.replace(
+              "<title>GoldHEN v2.4b19 Host by patnawa</title>",
+              "<title>ZAND DIGITAL | PS4 Firmware 14.04 Test Host</title>",
+              1
+          )
+          zand_css = """
+          html{background:radial-gradient(ellipse at 50% 24%,#142b40 0,#091725 42%,#050b12 100%)!important;color:#eaf1f8!important}
+          body{margin:0!important;min-height:100vh!important;padding:22px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl!important}
+          .card{width:84%!important;max-width:850px!important;padding:34px 28px 24px!important;background:#07121eeb!important;border:1px solid #344655!important;border-radius:16px!important;box-shadow:0 12px 34px #0008,inset 0 0 0 1px #172f42!important}
+          .card:before{left:22px!important;right:22px!important;top:0!important;height:2px!important;background:linear-gradient(90deg,transparent,#e34a53,transparent)!important}
+          .zand-logo{font:italic 900 58px/1 Tahoma,Arial,sans-serif!important;letter-spacing:-9px!important;color:#ed2630!important;text-shadow:0 3px 0 #650c12,0 8px 18px #000!important;margin-bottom:12px!important}
+          .zand-logo span{color:#d8e0e8!important;text-shadow:0 3px 0 #59616a,0 8px 18px #000!important}
+          .brand{font:900 22px Tahoma,Arial,sans-serif!important;letter-spacing:0!important;color:#eaf1f8!important;text-transform:none!important;margin-bottom:8px!important}
+          .brand b{color:#ef5961!important}
+          h1.title{font:700 24px/1.7 Tahoma,Arial,sans-serif!important;color:#fff!important;margin:12px 0 2px!important}
+          .sub{font:11px Tahoma,Arial,sans-serif!important;letter-spacing:2px!important;color:#ef5961!important;margin:0 0 18px!important}
+          .chip{background:#10263a!important;border:1px solid #3b6685!important;color:#a9d9f4!important}
+          h1#msgs{font:500 19px/2 Tahoma,Arial,sans-serif!important;min-height:84px!important;color:#eaf2ff!important;direction:rtl!important}
+          .fw{font:12px/2 Tahoma,Arial,sans-serif!important;color:#aab8c6!important;direction:rtl!important}
+          .rule{background:linear-gradient(90deg,transparent,#e34a53aa,transparent)!important}
+          .credits{font:11px/2 Tahoma,Arial,sans-serif!important;color:#8fa3b5!important}
+          .credits a{color:#ef7c83!important}
+          .zand-back{position:fixed;top:12px;left:12px;z-index:10000;padding:9px 12px;border:1px solid #54718b;border-radius:9px;background:#071522ee;color:#eaf4fc;text-decoration:none;font:12px Tahoma,Arial,sans-serif;box-shadow:0 4px 18px #0008}
+          @media(max-width:650px){body{padding:12px!important}.card{padding:28px 18px 20px!important}.zand-logo{font-size:48px!important}.brand{font-size:19px!important}h1.title{font-size:20px!important}h1#msgs{font-size:16px!important;min-height:76px!important}.zand-back{top:7px;left:7px;padding:7px 9px;font-size:10px}}
+          """
+          html = html.replace("</style>", zand_css + "\n</style>", 1)
+          html = html.replace(
+              "<body>",
+              '<body><a class="zand-back" href="../../../index.html">بازگشت به منوی ZAND</a>',
+              1
+          )
+          html = html.replace(
+              '<div class="brand">PlayStation 4 - Local Host</div>',
+              '<div class="zand-logo">Z<span>D</span></div><div class="brand">ZAND_DIGITAL <b>GAME TECH</b></div>',
+              1
+          )
+          html = html.replace('<h1 class="title">GoldHEN v2.4b19</h1>', '<h1 class="title">هاست اختصاصی فریمور ۱۴.۰۴</h1>', 1)
+          html = html.replace('<p class="sub">Host by patnawa</p>', '<p class="sub">PLAYSTATION 4 · ZAND DIGITAL HOST</p>', 1)
+          html = html.replace(
+              'Supported firmware: 5.05, 5.07, 7.00-8.52, 9.00-9.60, 10.00-11.02, 11.50-12.02, 12.50-13.00, 13.02-13.52, 14.00, 14.02, 14.04 &middot; GoldHEN v2.4b19',
+              'فریمور پشتیبانی‌شده: ۱۴.۰۴ · GoldHEN v2.4b19',
+              1
+          )
+          html = html.replace(
+              'Special thanks to <a href="https://twitter.com/_AlAzif">@_AlAzif</a>, ChendoChap, <a href="https://x.com/Kameleonre_">@Kameleonre_</a>, SiSTR0 and Abc.<br>Original host by <a href="https://gamerhack.github.io/g2all/">GamerHack</a> - hosted by patnawa.',
+              'با سپاس از سازندگان GoldHEN و پروژه‌های متن‌باز میزبان؛ هسته این مسیر بر پایه <a href="https://github.com/patnawa/GoldhenPS4">GoldhenPS4</a> و زنجیره‌های اصلی آن است.',
+              1
+          )
+          gate = """} else {
+              if (fwNum !== 14.04) {
+                  msgs.textContent = "This ZAND route is reserved for firmware 14.04.";
+                  return;
+              }
+              var supported ="""
+          if "} else {\n    var supported =" not in html:
+              raise SystemExit("14.04 firmware gate insertion point not found")
+          html = html.replace("} else {\n    var supported =", gate, 1)
+          page.write_text(html, encoding="utf-8")
+          # Validate every path in the 14.04 AppCache manifest exists in the same-origin tree.
+          manifest = root / "slopkit.manifest"
+          if not manifest.is_file():
+              raise SystemExit("slopkit.manifest missing from imported host")
+          manifest_text = manifest.read_text(encoding="utf-8").replace(chr(92), "/")
+          manifest_text = manifest_text.replace("revision 17 - 2026-12-17", "revision 19 - ZAND branded UI 2026-12-22")
+          manifest.write_text(manifest_text, encoding="utf-8")
+          index_html = (root / "index.html").read_text(encoding="utf-8")
+          if 'manifest="slopkit.manifest"' not in index_html:
+              raise SystemExit("14.04 entry page is not attached to its offline AppCache manifest")
+          payload = root / "goldhen_2.4b19.bin"
+          if not payload.is_file() or payload.stat().st_size < 100000:
+              raise SystemExit("GoldHEN v2.4b19 payload missing or unexpectedly small")
+          missing = []
+          for raw in manifest.read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              if not line or line.startswith("#") or line in ("CACHE MANIFEST", "CACHE:", "NETWORK:", "FALLBACK:", "*"):
+                  continue
+              path = line.split("?", 1)[0].replace("\\", "/")
+              target = (root / path).resolve()
+              if not target.is_file():
+                  missing.append((line, str(target)))
+          if missing:
+              raise SystemExit("Missing AppCache assets: " + repr(missing[:20]))
+          required = ["goldhen_2.4b19.bin", "slopkit/chain_afunix.js", "slopkit/stages/01_fire_bh.js", "slopkit/stages/02_hen_def.js"]
+          for name in required:
+              if not (root / name).is_file():
+                  raise SystemExit("Required 14.04 asset missing: " + name)
+          print("ZAND 14.04 import: AppCache manifest paths and required payload/chain files verified.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hosts/*/engine hosts/fw-1404
+          if ! git diff --cached --quiet; then
+            git commit -m "Vendor AGPL WebKitty engine into firmware routes"
+            git push origin HEAD:main
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
