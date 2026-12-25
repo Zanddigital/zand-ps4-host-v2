@@ -255,6 +255,15 @@ function getCachePage(fwVersion) {
         { min: 14.00, max: 14.02, page: 'cache140x.html' },
     ];
 
+    var zandWobkotCache = false;
+    try { zandWobkotCache = localStorage.getItem('zandWobkotMode') === 'true'; } catch (e) {}
+    if (zandWobkotCache && fwVersion >= 9.00 && fwVersion <= 14.02) {
+        for (var w = 0; w < routes.length; w++) {
+            if (fwVersion >= routes[w].min && fwVersion <= routes[w].max && routes[w].min >= 9.00) {
+                return './includes/caches/' + routes[w].page.replace('.html', '-wobkot.html');
+            }
+        }
+    }
     var matchedPage = 'cachePayloads.html';
     for (var i = 0; i < routes.length; i++) {
         if (fwVersion >= routes[i].min && fwVersion <= routes[i].max) {
