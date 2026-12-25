@@ -1,5 +1,12 @@
-/* ZAND DIGITAL unified firmware theme — 2026-12-24 */
+/* ZAND DIGITAL P30Day-inspired cinematic firmware theme — 2026-12-25 */
 html, body { min-height:100% !important; background:#06152a !important; }
+body::before {
+  content:""; position:fixed; z-index:0; pointer-events:none;
+  width:min(84vw,820px); height:min(84vw,820px); left:50%; top:48%;
+  transform:translate(-50%,-50%) rotate(-7deg);
+  border:8px solid rgba(211,171,55,.62); border-radius:24%;
+  box-shadow:0 0 0 7px rgba(6,15,30,.25),0 0 38px rgba(211,171,55,.12),inset 0 0 42px rgba(211,171,55,.07);
+}
 body {
   position:relative !important; min-height:100vh !important; color:#eef4fa !important;
   background:
@@ -7,7 +14,7 @@ body {
   background-attachment:fixed !important;
 }
 body::before {
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.55;
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.72;
   background-image:
     linear-gradient(32deg,transparent 47%,rgba(32,184,184,.20) 48%,transparent 49%),
     linear-gradient(145deg,transparent 18%,rgba(210,171,62,.18) 19%,transparent 20%),
@@ -16,8 +23,8 @@ body::before {
 body::after {
   content:"ZANDDIGITAL"; position:fixed; z-index:0; left:50%; top:52%;
   transform:translate(-50%,-50%) rotate(-9deg); white-space:nowrap; pointer-events:none;
-  color:rgba(211,174,66,.065); font:900 clamp(48px,11vw,138px)/1 Arial,sans-serif;
-  letter-spacing:3px; text-shadow:0 0 34px rgba(32,184,184,.07);
+  color:rgba(211,174,66,.105); font:900 clamp(48px,11vw,138px)/1 Arial,sans-serif;
+  letter-spacing:3px; text-shadow:0 0 34px rgba(32,184,184,.10);
 }
 body > * { position:relative; z-index:1; }
 .mainContainer { position:relative !important; z-index:1 !important; background:transparent !important; }
