@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl" manifest="./launcher.appcache">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111d">
+<title>ZAND DIGITAL | آماده‌سازی هاست</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#18334a,#07111d 60%,#04080d);color:#edf4fa;font:15px Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:16px}
+main{width:min(720px,100%);background:#091725;border:1px solid #53697a;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008}
+header{text-align:center}.logo{font-size:52px;font-weight:900;font-style:italic;letter-spacing:-7px;color:#ed2630}.logo span{color:#d8e0e8}.brand{font-weight:bold;font-size:21px;margin:6px}.brand b{color:#ed5961}
+h1{font-size:23px;margin:24px 0 8px;text-align:center}.muted{color:#aab8c6;line-height:2;font-size:13px;text-align:center}
+.info{margin:20px 0;background:#07111d;border:1px solid #33495b;border-radius:13px;padding:16px;line-height:2}
+.info strong{color:#ff8794}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.meta div{background:#101f2d;border:1px solid #304658;border-radius:9px;padding:10px;text-align:center}.meta small{display:block;color:#9eb0bf;font-size:10px;margin-bottom:6px}.meta b{font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+button{border-radius:11px;padding:15px 12px;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer}
+#start{background:linear-gradient(120deg,#a51f2b,#ed3348);border:1px solid #ff8794;color:white}
+#cancel{background:#101f2d;border:1px solid #607487;color:#edf4fa}
+#status{min-height:26px;color:#f5c5a1;text-align:center;font-size:12px;line-height:1.9;margin-top:14px}
+footer{text-align:center;color:#8da0b0;font-size:11px;line-height:2;margin-top:20px}
+@media(max-width:480px){main{padding:18px}.meta{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.logo{font-size:44px}}
+</style></head>
+<body><main>
+<header><div class="logo">Z<span>D</span></div><div class="brand">ZAND_DIGITAL <b>GAME TECH</b></div><div class="muted">راه‌اندازی میزبان اختصاصی پلی‌استیشن ۴</div></header>
+<h1 id="title">آماده‌سازی میزبان</h1>
+<p class="muted" id="intro">ابتدا کش مخصوص فریمور دستگاه را نصب کنید. بعد از پایان نصب، صفحه اطلاعات میزبان باز می‌شود.</p>
+<section class="info">
+<strong>اطلاعات مسیر انتخاب‌شده</strong>
+<div class="meta"><div><small>فریمور</small><b id="firmware">—</b></div><div><small>نوع میزبان</small><b id="engine">—</b></div><div><small>آخرین بروزرسانی</small><b id="lastUpdated">۱۴۰۵/۰۹/۲۷</b></div></div>
+<p id="detail" class="muted" style="text-align:right;margin-bottom:0">کش این مسیر فقط برای همین خانواده فریمور نصب می‌شود.</p>
+</section>
+<div class="actions"><button id="start" type="button">شروع نصب کش</button><button id="cancel" type="button">لغو و بازگشت</button></div>
+<div id="status" aria-live="polite"></div>
+<footer>پس از نصب کش، صفحه اطلاعات میزبان باز می‌شود. در دفعات بعد، با باز کردن همان میزبان، اجرای خودکار فقط برای فریمور و payload سازگار فعال خواهد بود.</footer>
+</main>
+<script>
+(function(){
+var routes={
+ "900":{path:"hosts/fw-900/engine",fw:"9.00",engine:"WebKitty / PSFree",payload:"GoldHEN 2.4b18",detail:"GoldHEN رسمی برای فریمور 9.00 پشتیبانی دارد."},
+ "1000":{path:"hosts/fw-1000-1100/engine",fw:"10.00 تا 11.00",engine:"WebKitty / CSSFontFace",payload:"GoldHEN 2.4b18",detail:"GoldHEN رسمی برای نسخه‌های مشخص‌شده تا 11.00 پشتیبانی دارد."},
+ "1252":{path:"hosts/fw-1252-1300/engine",fw:"12.52 تا 13.00",engine:"WebKitty / SlopKit",payload:"GoldHEN نیازمند بررسی نسخه دقیق",detail:"قبل از اجرای payload باید پشتیبانی نسخه دقیق فریمور تأیید شود؛ این صفحه اجرای HEN جایگزین را به‌عنوان GoldHEN معرفی نمی‌کند."},
+ "1360":{path:"hosts/fw-1360-1402/engine",fw:"13.60 تا 14.02",engine:"WebKitty / Afterglow",payload:"GoldHEN نیازمند بررسی نسخه دقیق",detail:"GoldHEN برای این بازه در تنظیمات فعلی تأیید نشده است."},
+ "1404":{path:"hosts/fw-1404/engine",fw:"14.04",engine:"هاست اختصاصی ZAND",payload:"GoldHEN v2.4b19",detail:"میزبان محلی ZAND با منوی اختصاصی، پس‌زمینه اختصاصی و کش آفلاین مستقل؛ GoldHEN v2.4b19."},
+ "unified":{path:"hosts/fw-unified-500-1402/engine",fw:"5.00 تا 14.02",engine:"میزبان یکپارچه ZAND",payload:"GoldHEN متناسب با فریمور",detail:"در فریمور 13.02 از شاخه Relapse و payload محلی GoldHEN استفاده می‌شود؛ سایر نسخه‌ها طبق فهرست سازگاری همان موتور بررسی می‌شوند."},
+ "wobkot":{path:"hosts/fw-unified-500-1402/engine",fw:"9.00 تا 14.02",engine:"Wobkot + Lapse / Afterglow",payload:"GoldHEN 2.4b18.14 متناسب با فریمور",detail:"در این مسیر، Wobkot برای فریمورهای 9.00 تا 11.52 با شاخه Lapse و از 12.00 تا 14.02 با شاخه Afterglow انتخاب می‌شود. نسخه GoldHEN سازگار با فریمور بارگذاری خواهد شد."}
+};
+var match=location.search.match(/[?&]route=([a-z0-9-]+)/i),key=match?match[1]:null,route=routes[key];
+if(!route){document.getElementById("status").textContent="مسیر فریمور معتبر نیست.";document.getElementById("start").disabled=true;return;}
+document.getElementById("title").textContent="نصب کش میزبان "+route.fw;
+document.getElementById("firmware").textContent=route.fw;
+document.getElementById("engine").textContent=route.engine;
+document.getElementById("lastUpdated").textContent="۱۴۰۵/۰۹/۲۹";
+document.getElementById("detail").textContent=route.detail;
+document.getElementById("start").addEventListener("click",function(){
+ var button=this;button.disabled=true;document.getElementById("cancel").disabled=true;
+ if(key==="wobkot" || key==="unified"){localStorage.setItem("zandWobkotMode","true");localStorage.removeItem("exploitChain");}else{localStorage.removeItem("zandWobkotMode");localStorage.removeItem("exploitChain");}
+ if(/PlayStation 4/i.test(navigator.userAgent)){localStorage.setItem("zandLastEngine",route.path);localStorage.setItem("zandAutoLaunch","true");}
+ document.getElementById("status").textContent="در حال باز کردن نصب‌کننده کش مخصوص این مسیر…";
+ location.href="./"+route.path+(key==="1404"?"/index.html":"/cache.html");
+});
+document.getElementById("cancel").addEventListener("click",function(){location.href="./index.html?choose=1";});
+})();
+</script></body></html>
