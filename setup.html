@@ -25,7 +25,7 @@ footer{text-align:center;color:#8da0b0;font-size:11px;line-height:2;margin-top:2
 <p class="muted" id="intro">ابتدا کش مخصوص فریمور دستگاه را نصب کنید. بعد از پایان نصب، صفحه اطلاعات میزبان باز می‌شود.</p>
 <section class="info">
 <strong>اطلاعات مسیر انتخاب‌شده</strong>
-<div class="meta"><div><small>فریمور</small><b id="firmware">—</b></div><div><small>نوع میزبان</small><b id="engine">—</b></div><div><small>آخرین بروزرسانی</small><b id="lastUpdated">۱۴۰۵/۰۹/۲۷</b></div></div>
+<div class="meta"><div><small>فریمور</small><b id="firmware">—</b></div><div><small>نوع میزبان</small><b id="engine">—</b></div><div><small>آخرین بروزرسانی</small><b id="lastUpdated">۱۴۰۵/۱۰/۰۴</b></div></div>
 <p id="detail" class="muted" style="text-align:right;margin-bottom:0">کش این مسیر فقط برای همین خانواده فریمور نصب می‌شود.</p>
 </section>
 <div class="actions"><button id="start" type="button">شروع نصب کش</button><button id="cancel" type="button">لغو و بازگشت</button></div>
@@ -48,7 +48,7 @@ if(!route){document.getElementById("status").textContent="مسیر فریمور 
 document.getElementById("title").textContent="نصب کش میزبان "+route.fw;
 document.getElementById("firmware").textContent=route.fw;
 document.getElementById("engine").textContent=route.engine;
-document.getElementById("lastUpdated").textContent="۱۴۰۵/۰۹/۲۹";
+document.getElementById("lastUpdated").textContent="۱۴۰۵/۱۰/۰۴";
 document.getElementById("detail").textContent=route.detail;
 document.getElementById("start").addEventListener("click",function(){
  var button=this;button.disabled=true;document.getElementById("cancel").disabled=true;
