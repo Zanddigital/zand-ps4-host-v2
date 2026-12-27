@@ -37,9 +37,19 @@ h1#msgs{font:500 19px/2 Tahoma,Arial,sans-serif!important;min-height:84px!import
 .zand-back{position:fixed;top:12px;left:12px;z-index:10000;padding:9px 12px;border:1px solid #54718b;border-radius:9px;background:#071522ee;color:#eaf4fc;text-decoration:none;font:12px Tahoma,Arial,sans-serif;box-shadow:0 4px 18px #0008}
 @media(max-width:650px){body{padding:12px!important}.card{padding:28px 18px 20px!important}.zand-logo{font-size:48px!important}.brand{font-size:19px!important}h1.title{font-size:20px!important}h1#msgs{font-size:16px!important;min-height:76px!important}.zand-back{top:7px;left:7px;padding:7px 9px;font-size:10px}}
 
+
+/* ZAND blue neon backdrop and visible release date */
+html{background:radial-gradient(ellipse at 50% 42%,#071d43 0,#030c1e 62%,#01050e 100%)!important}
+html:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(132deg,transparent 0 74px,rgba(0,94,255,.14) 76px 80px,transparent 82px 160px)}
+html:after{content:"ZANDDIGITAL";position:fixed;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;color:rgba(0,110,255,.13);font:900 clamp(48px,11vw,138px)/1 Arial,sans-serif;pointer-events:none}
+.card{border-color:rgba(0,119,255,.68)!important;box-shadow:0 18px 60px #000b,0 0 28px rgba(0,95,255,.18)!important}
+.card:before{background:linear-gradient(90deg,transparent,#087cff,#00c7ff,transparent)!important}
+.brand{color:#dceeff!important}.brand b,.sub{color:#168bff!important}
+.zand-date{position:fixed;top:12px;right:12px;z-index:10000;padding:9px 12px;border:1px solid #167dff;border-radius:9px;background:#041329ee;color:#dceeff;font:12px Tahoma,Arial,sans-serif}
+
 </style>
 </head>
-<body><a class="zand-back" href="../../../index.html">بازگشت به منوی ZAND</a>
+<body><div class="zand-date">آخرین بروزرسانی: ۱۴۰۵/۱۰/۰۷</div><a class="zand-back" href="../../../index.html">بازگشت به منوی ZAND</a>
 <script>
 var uaFull = navigator.userAgent;
 var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
