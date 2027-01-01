@@ -1017,12 +1017,7 @@ jobs:
                   raise SystemExit(f"GoldHEN b19.3 missing from cache: {manifest}")
 
           # This ZAND card ends at FW14.04. Strip the upstream 14.05 route from this isolated build.
-          python3 - "$ROUTE" <<'PY'
-          from pathlib import Path
-          import sys
-          root = Path(sys.argv[1])
           nl = chr(10)
-
           fw = root / "includes/js/firmware.js"
           lines = fw.read_text(encoding="utf-8").splitlines()
           lines = [line for line in lines if "EXLPO:" not in line and "cache1405.html" not in line]
@@ -1086,7 +1081,6 @@ jobs:
               if "14.05" in (root / rel).read_text(encoding="utf-8"):
                   raise SystemExit(f"FW14.05 reference remains in {rel}")
           print("FW14.05 excluded; isolated ZAND route is capped at FW14.04.")
-          PY
 
           # Verify every cached resource resolves locally and no optional external callback is enabled.
           for manifest in manifest_dir.glob("*.manifest"):
