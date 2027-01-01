@@ -909,23 +909,21 @@ jobs:
           html = page.read_text(encoding="utf-8")
 
           # Keep the new route fully same-origin: remove the upstream Google connectivity ping.
-          start = html.find("        // Perform one lightweight internet reachability check per page load.")
-          end = html.find("    <script>\\n        document.addEventListener('DOMContentLoaded'", start)
-          if start >= 0 and end > start:
-              html = html[:start] + "        // ZAND: no third-party connectivity ping; runtime assets remain local.\\n    </script>\\n" + html[end:]
+          ping = r'    <script>\n        // Perform one lightweight internet reachability check per page load\.[\s\S]*?    </script>\n(?=    <script>\n        document\.addEventListener\()'
+          html, removed = re.subn(ping, '', html, count=1)
           if "google.com/favicon.ico" in html:
               raise SystemExit("External connectivity ping was not removed")
 
           # Remove upstream remote-host redirect logic if present.
-          html = re.sub(r'\\s*// redirect to http request[\\s\\S]*?(?=\\n\\s*</script>)',
-                        '\\n        // ZAND: no third-party host redirect.\\n', html, count=1)
+          html = re.sub(r'\s*// redirect to http request[\s\S]*?(?=\n\s*</script>)',
+                        '\n        // ZAND: no third-party host redirect.\n', html, count=1)
           html = re.sub(r'<title>.*?</title>', '<title>ZAND DIGITAL | PS4 HOST</title>', html, count=1, flags=re.S)
           html = re.sub(r'<meta name="author"[^>]*>', '<meta name="author" content="ZAND DIGITAL; upstream credits in LICENSE and README">', html, count=1)
 
           # Replace OpenGraph host references and disable outbound links in the host UI.
           html = re.sub(r'<meta property="og:url"[^>]*>', '<meta property="og:url" content="https://zanddigital.github.io/">', html)
           html = re.sub(r'<meta property="og:image"[^>]*>', '<meta property="og:image" content="https://zanddigital.github.io/favicon.ico">', html)
-          html = re.sub(r'href=["\\']https?://[^"\\']+["\\']', 'href="#"', html, flags=re.I)
+          html = re.sub(r"""href=["']https?://[^"']+["']""", 'href="#"', html, flags=re.I)
 
           brand = """<header class="zand-host-brand" aria-label="ZAND DIGITAL">
           <div class="zand-host-logo">ZD</div>
@@ -938,16 +936,16 @@ jobs:
           <li>کش هر فریمور جداگانه و فقط با فایل‌های ضروری همان مسیر نصب می‌شود.</li>
           <li>در صورت بروز خطا، از تلاش‌های پیاپی خودداری کنید و کنسول را راه‌اندازی مجدد کنید.</li>
           </ul></section>"""
-          body = re.search(r'<body\\b[^>]*>', html, flags=re.I)
+          body = re.search(r'<body\b[^>]*>', html, flags=re.I)
           if not body:
               raise SystemExit("Body tag missing in new engine")
           if "zand-host-brand" not in html:
-              html = html[:body.end()] + "\\n" + brand + html[body.end():]
+              html = html[:body.end()] + "\n" + brand + html[body.end():]
 
           theme_link = '<link rel="stylesheet" href="./includes/css/zand-theme.css?v=20270101">'
           if "zand-theme.css" not in html:
-              html = html.replace("</head>", theme_link + "\\n</head>", 1)
-          html = re.sub(r"localStorage\\.setItem\\(['\"]autoJbTimer['\"],\\s*['\"]\\d+['\"]\\);",
+              html = html.replace("</head>", theme_link + "\n</head>", 1)
+          html = re.sub(r"localStorage\.setItem\(['\"]autoJbTimer['\"],\s*['\"]\d+['\"]\);",
                         "localStorage.setItem('autoJbTimer', '5');", html)
           page.write_text(html, encoding="utf-8")
 
@@ -965,7 +963,7 @@ jobs:
           initial = root / "includes/js/initial.js"
           js = initial.read_text(encoding="utf-8")
           js = js.replace('var projectName = "WebKitty";', 'var projectName = "ZAND DIGITAL";')
-          js = re.sub(r'var defaultAutoJbTimer = \\d+;', 'var defaultAutoJbTimer = 5;', js)
+          js = re.sub(r'var defaultAutoJbTimer = \d+;', 'var defaultAutoJbTimer = 5;', js)
           initial.write_text(js, encoding="utf-8")
 
           css = root / "includes/css/zand-theme.css"
@@ -977,7 +975,6 @@ jobs:
           body>*{position:relative;z-index:1}
           .zand-host-brand{position:relative;z-index:5;width:calc(100% - 32px);max-width:1080px;margin:18px auto 10px;padding:14px;text-align:center;direction:rtl;border:1px solid rgba(211,174,66,.55);border-radius:15px;background:linear-gradient(135deg,rgba(8,20,38,.96),rgba(14,34,57,.92));box-shadow:0 12px 32px #0007,inset 0 0 22px rgba(0,132,255,.08)}
           .zand-host-logo{font:italic 900 46px/1 Arial,sans-serif;letter-spacing:-7px;color:#ed3348;text-shadow:2px 2px 0 #111,0 6px 15px #000}
-          .zand-host-logo:after{content:"";display:inline-block}
           .zand-host-brand-name{font:900 20px/1.5 Arial,sans-serif;letter-spacing:2px;color:#edf5ff}
           .zand-host-brand-sub{margin-top:5px;font:700 12px/1.8 Tahoma,Arial,sans-serif;color:#d9e7f5}
           .zand-host-brand-sub span{color:#25b9ba;padding:0 5px}
@@ -1001,14 +998,14 @@ jobs:
                   if item == "../../../includes/css/zand-theme.css":
                       continue
                   kept.append(line)
-              text = "\\n".join(kept)
-              if "CACHE:\\n" not in text:
+              text = "\n".join(kept)
+              if "CACHE:\n" not in text:
                   raise SystemExit(f"Malformed AppCache manifest: {manifest}")
-              text = text.replace("CACHE:\\n", "CACHE:\\n../../../includes/css/zand-theme.css\\n", 1)
-              text = re.sub(r"^CACHE MANIFEST\\n#[^\\n]*",
-                            "CACHE MANIFEST\\n# ZAND DIGITAL lean offline cache + GoldHEN 2.4b19.3 2027-01-01",
+              text = text.replace("CACHE:\n", "CACHE:\n../../../includes/css/zand-theme.css\n", 1)
+              text = re.sub(r"^CACHE MANIFEST\n#[^\n]*",
+                            "CACHE MANIFEST\n# ZAND DIGITAL lean offline cache + GoldHEN 2.4b19.3 2027-01-01",
                             text, count=1, flags=re.M)
-              manifest.write_text(text + "\\n", encoding="utf-8")
+              manifest.write_text(text + "\n", encoding="utf-8")
               if "../../../includes/payloads/HEN/goldhen_v2.4b19.3.bin" not in text:
                   raise SystemExit(f"GoldHEN b19.3 missing from cache: {manifest}")
 
