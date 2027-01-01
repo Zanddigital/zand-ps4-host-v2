@@ -1019,54 +1019,56 @@ jobs:
           # This ZAND card ends at FW14.04. Strip the upstream 14.05 route from this isolated build.
           python3 - "$ROUTE" <<'PY'
           from pathlib import Path
-          import re, sys
+          import sys
           root = Path(sys.argv[1])
+
           fw = root / "includes/js/firmware.js"
           source = fw.read_text(encoding="utf-8")
-          source = source.replace("    EXLPO:               14,            // src/exlpo/main.js\\n", "")
-          source, n = re.subn(
-              r"    \\{\\n        id:          EXPLOIT_CHAINS\\.EXLPO,[\\s\\S]*?\\n    \\},\\n",
-              "", source, count=1
-          )
-          if n != 1:
-              raise SystemExit("Could not isolate upstream FW14.05 exploit range")
-          source = source.replace("        { min: 14.05, max: 14.05, page: 'cache1405.html' },\\n", "")
+          source = source.replace("    EXLPO:               14,            // src/exlpo/main.js", "")
+          start = source.find("    {\\n        id:          EXPLOIT_CHAINS.EXLPO,")
+          if start < 0:
+              raise SystemExit("Could not locate upstream FW14.05 exploit range")
+          end = source.find("    },", start)
+          if end < 0:
+              raise SystemExit("Could not close upstream FW14.05 exploit range")
+          source = source[:start] + source[end + len("    },"):]
+          source = source.replace("        { min: 14.05, max: 14.05, page: 'cache1405.html' },", "")
           fw.write_text(source, encoding="utf-8")
 
           hens = root / "includes/js/HENs.js"
           source = hens.read_text(encoding="utf-8")
-          source, n = re.subn(
-              r"    if \\(fw >= 14\\.05\\) \\{[\\s\\S]*?\\n    \\}\\n\\n",
-              "", source, count=1
-          )
-          if n != 1:
-              raise SystemExit("Could not remove FW14.05 HEN exception")
+          start = source.find("    if (fw >= 14.05) {")
+          if start < 0:
+              raise SystemExit("Could not locate FW14.05 HEN exception")
+          end = source.find("\\n    }\\n\\n", start)
+          if end < 0:
+              raise SystemExit("Could not close FW14.05 HEN exception")
+          source = source[:start] + source[end + len("\\n    }\\n\\n"):]
           source = source.replace("fwNum > 14.05", "fwNum > 14.04")
           hens.write_text(source, encoding="utf-8")
 
           initial = root / "includes/js/initial.js"
-          source = initial.read_text(encoding="utf-8")
-          source = source.replace("var commonMax = 14.05;", "var commonMax = 14.04;")
+          source = initial.read_text(encoding="utf-8").replace("var commonMax = 14.05;", "var commonMax = 14.04;")
           if "var commonMax = 14.04;" not in source:
               raise SystemExit("Could not cap common payload firmware at 14.04")
           initial.write_text(source, encoding="utf-8")
 
           check = root / "includes/js/checkFw.js"
           source = check.read_text(encoding="utf-8")
-          source = source.replace("            if (user.ps4Fw == 14.05) major = '1405';\\n", "")
+          source = source.replace("            if (user.ps4Fw == 14.05) major = '1405';", "")
           check.write_text(source, encoding="utf-8")
 
           page = root / "index.html"
           html = page.read_text(encoding="utf-8")
           html = html.replace("4.50-5.07 & 6.00 - 14.05", "4.50-5.07 & 6.00 - 14.04")
-          html = html.replace('        <option value="14.05">14.05</option>\\n', "")
-          html = html.replace('                    <p id="fw1405">14.05</p>\\n', "")
+          html = html.replace('<option value="14.05">14.05</option>', "")
+          html = html.replace('<p id="fw1405">14.05</p>', "")
           page.write_text(html, encoding="utf-8")
 
           readme = root / "README.md"
           if readme.exists():
               source = readme.read_text(encoding="utf-8")
-              source = source.replace("| **FontFace**     | Exlpo (DCE ctx UAF)  |  14.05 |\\n", "")
+              source = source.replace("| **FontFace**     | Exlpo (DCE ctx UAF)  |  14.05 |", "")
               source = source.replace("| **HEN Payload Loader** | - | 5.05 - latest |",
                                       "| **HEN Payload Loader** | - | 5.05 - 14.04 (firmware-specific) |")
               readme.write_text(source, encoding="utf-8")
