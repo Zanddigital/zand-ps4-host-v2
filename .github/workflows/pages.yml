@@ -952,11 +952,14 @@ jobs:
           # Remove optional Discord webhook support from the 14.04 Blackpool bootstrap.
           main = root / "src/slopkit-blackpool/main.js"
           source = main.read_text(encoding="utf-8")
+          source = re.sub(r'/\* On 14\.04, core\.js[\s\S]*?\*/',
+                          '/* ZAND: 14.04 bootstrap parameters are local-only; external webhook telemetry disabled. */',
+                          source, count=1)
           a = source.find('        var whParam = urlParams.get("webhook");')
           b = source.find('        var origParams = new URLSearchParams(rawQuery);', a)
           if a >= 0 and b > a:
               source = source[:a] + source[b:]
-          if "discord.com/api/webhooks" in source:
+          if "discord.com/api/webhooks" in source or "whRe =" in source or "__grSendWebhook = function" in source:
               raise SystemExit("Optional webhook code remains in Blackpool bootstrap")
           main.write_text(source, encoding="utf-8")
 
