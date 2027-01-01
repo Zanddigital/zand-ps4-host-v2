@@ -1021,29 +1021,33 @@ jobs:
           from pathlib import Path
           import sys
           root = Path(sys.argv[1])
+          nl = chr(10)
 
           fw = root / "includes/js/firmware.js"
-          source = fw.read_text(encoding="utf-8")
-          source = source.replace("    EXLPO:               14,            // src/exlpo/main.js", "")
-          start = source.find("    {\\n        id:          EXPLOIT_CHAINS.EXLPO,")
-          if start < 0:
+          lines = fw.read_text(encoding="utf-8").splitlines()
+          lines = [line for line in lines if "EXLPO:" not in line and "cache1405.html" not in line]
+          idx = next((i for i, line in enumerate(lines) if "id:          EXPLOIT_CHAINS.EXLPO," in line), -1)
+          if idx < 1:
               raise SystemExit("Could not locate upstream FW14.05 exploit range")
-          end = source.find("    },", start)
-          if end < 0:
+          first = idx - 1
+          last = next((i for i in range(idx + 1, len(lines)) if lines[i].strip() == "},"), -1)
+          if last < 0:
               raise SystemExit("Could not close upstream FW14.05 exploit range")
-          source = source[:start] + source[end + len("    },"):]
-          source = source.replace("        { min: 14.05, max: 14.05, page: 'cache1405.html' },", "")
-          fw.write_text(source, encoding="utf-8")
+          del lines[first:last + 1]
+          fw.write_text(nl.join(lines) + nl, encoding="utf-8")
 
           hens = root / "includes/js/HENs.js"
-          source = hens.read_text(encoding="utf-8")
-          start = source.find("    if (fw >= 14.05) {")
-          if start < 0:
+          lines = hens.read_text(encoding="utf-8").splitlines()
+          idx = next((i for i, line in enumerate(lines) if "if (fw >= 14.05)" in line), -1)
+          if idx < 0:
               raise SystemExit("Could not locate FW14.05 HEN exception")
-          end = source.find("\\n    }\\n\\n", start)
-          if end < 0:
+          last = next((i for i in range(idx + 1, len(lines)) if lines[i].strip() == "}"), -1)
+          if last < 0:
               raise SystemExit("Could not close FW14.05 HEN exception")
-          source = source[:start] + source[end + len("\\n    }\\n\\n"):]
+          del lines[idx:last + 1]
+          if idx < len(lines) and not lines[idx].strip():
+              del lines[idx]
+          source = nl.join(lines) + nl
           source = source.replace("fwNum > 14.05", "fwNum > 14.04")
           hens.write_text(source, encoding="utf-8")
 
@@ -1054,9 +1058,9 @@ jobs:
           initial.write_text(source, encoding="utf-8")
 
           check = root / "includes/js/checkFw.js"
-          source = check.read_text(encoding="utf-8")
-          source = source.replace("            if (user.ps4Fw == 14.05) major = '1405';", "")
-          check.write_text(source, encoding="utf-8")
+          lines = check.read_text(encoding="utf-8").splitlines()
+          lines = [line for line in lines if "user.ps4Fw == 14.05" not in line]
+          check.write_text(nl.join(lines) + nl, encoding="utf-8")
 
           page = root / "index.html"
           html = page.read_text(encoding="utf-8")
