@@ -926,7 +926,7 @@ jobs:
           html = re.sub(r"""href=["']https?://[^"']+["']""", 'href="#"', html, flags=re.I)
 
           brand = """<header class="zand-host-brand" aria-label="ZAND DIGITAL">
-          <div class="zand-host-logo">ZD</div>
+          <svg class="zand-host-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" role="img" aria-label="ZANDDIGITAL logo"><defs><linearGradient id="zand-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6472"/><stop offset=".5" stop-color="#ed263b"/><stop offset="1" stop-color="#a90d20"/></linearGradient><linearGradient id="zand-dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0f4f8"/><stop offset=".5" stop-color="#9eacbd"/><stop offset="1" stop-color="#344252"/></linearGradient></defs><g transform="translate(22 5)"><path d="M12 12H235L210 49H102L185 91H83L12 132H224L199 153H0L28 113L103 74H0Z" fill="url(#zand-red)" stroke="#ff9aa5" stroke-width="2" stroke-linejoin="round"/><path d="M270 38H352C413 38 448 67 448 104S413 153 352 153H218L244 116H350C376 116 390 111 390 99S376 76 350 76H244Z" fill="url(#zand-dark)" stroke="#dce8f4" stroke-opacity=".7" stroke-width="2" stroke-linejoin="round"/></g><text x="240" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="9" fill="#f3f5f8">ZAND DIGITAL</text></svg>
           <div class="zand-host-brand-name">ZANDDIGITAL</div>
           <div class="zand-host-brand-sub">PS4 HOST <span>•</span> طراحی: معین <span>•</span> آخرین بروزرسانی: ۱۴۰۵/۱۰/۱۱</div>
           </header>
@@ -977,7 +977,7 @@ jobs:
           body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;background-image:linear-gradient(32deg,transparent 47%,rgba(0,132,255,.25) 48%,transparent 49%),linear-gradient(145deg,transparent 18%,rgba(214,174,66,.18) 19%,transparent 20%),repeating-linear-gradient(135deg,transparent 0 84px,rgba(0,116,255,.08) 85px 87px,transparent 88px 168px)}
           body>*{position:relative;z-index:1}
           .zand-host-brand{position:relative;z-index:5;width:calc(100% - 32px);max-width:1080px;margin:18px auto 10px;padding:14px;text-align:center;direction:rtl;border:1px solid rgba(211,174,66,.55);border-radius:15px;background:linear-gradient(135deg,rgba(8,20,38,.96),rgba(14,34,57,.92));box-shadow:0 12px 32px #0007,inset 0 0 22px rgba(0,132,255,.08)}
-          .zand-host-logo{font:italic 900 46px/1 Arial,sans-serif;letter-spacing:-7px;color:#ed3348;text-shadow:2px 2px 0 #111,0 6px 15px #000}
+          .zand-host-logo{display:block;width:min(100%,360px);height:auto;margin:0 auto 5px}
           .zand-host-brand-name{font:900 20px/1.5 Arial,sans-serif;letter-spacing:2px;color:#edf5ff}
           .zand-host-brand-sub{margin-top:5px;font:700 12px/1.8 Tahoma,Arial,sans-serif;color:#d9e7f5}
           .zand-host-brand-sub span{color:#25b9ba;padding:0 5px}
