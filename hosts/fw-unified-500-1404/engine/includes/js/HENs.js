@@ -66,6 +66,10 @@ function loadGoldHENVer() {
 function isGoldHENVersionAllowed(version) {
     var fw = getPs4FwVersion();
 
+    if (fw >= 14.05) {
+        return version === GOLDHEN_DEFAULT || version === 'GHv2.4b18.13' || version === 'GHv2.4b18.14' || version === 'GHv2.4b19';
+    }
+
     // Firmware > 13.00: Only default and v18.12 are allowed
     if (fw > 13.00) {
         return version === GOLDHEN_DEFAULT || version === 'GHv2.4b18.12' || version === 'GHv2.4b18.13' || version === 'GHv2.4b18.14' || version === 'GHv2.4b19';
@@ -102,11 +106,11 @@ function loadJbFlavor() {
 function updateHenFlavorVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
-    var hideGoldHEN = (fwNum > 14.04 || fwNum < 5.05) ? true : false;
+    var hideGoldHEN = (fwNum > 14.05 || fwNum < 5.05) ? true : false;
     
-    var hidenexHEN = (fwNum > 14.04 || fwNum < 4.74) ? true : false;
+    var hidenexHEN = (fwNum > 14.05 || fwNum < 4.74) ? true : false;
 
-    var hidePS4HEN = (fwNum > 14.04 && fwNum != 4.55 && fwNum != 4.74) ? true : false;
+    var hidePS4HEN = (fwNum > 14.05 && fwNum != 4.55 && fwNum != 4.74) ? true : false;
 
     var goldHenInputInitial = document.getElementById('goldhen-label-initial');
     var goldHenInputExploit = document.getElementById('goldhen-label-exploit');
