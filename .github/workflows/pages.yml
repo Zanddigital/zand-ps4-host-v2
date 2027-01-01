@@ -887,6 +887,167 @@ jobs:
             git commit -m "Vendor AGPL WebKitty engine into firmware routes"
             git push origin HEAD:main
           fi
+      - name: Build isolated ZAND GoldHEN 2.4b19.3 unified route
+        shell: bash
+        run: |
+          set -euo pipefail
+          B19_SHA="dca53fd56be9fee76b3596b84f8184c4526b0ca9"
+          git clone --filter=blob:none https://github.com/ArabPixel/WebKitty.git /tmp/webkitty-b19
+          git -C /tmp/webkitty-b19 fetch --depth=1 origin "$B19_SHA"
+          git -C /tmp/webkitty-b19 checkout --detach "$B19_SHA"
+          ROUTE="hosts/fw-unified-500-1404/engine"
+          mkdir -p "$ROUTE"
+          rsync -a --delete --exclude='.git' --exclude='CNAME' /tmp/webkitty-b19/ "$ROUTE/"
+          test "$(stat -c%s "$ROUTE/includes/payloads/HEN/goldhen_v2.4b19.3.bin")" = "326808"
+          test "$(git -C /tmp/webkitty-b19 rev-parse "$B19_SHA:includes/payloads/HEN/goldhen_v2.4b19.3.bin")" = "d8eb2335d60cdf3aabfad89c27c0ce0a207daef2"
+          python3 - "$ROUTE" <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          root = Path(sys.argv[1])
+          page = root / "index.html"
+          html = page.read_text(encoding="utf-8")
+
+          # Keep the new route fully same-origin: remove the upstream Google connectivity ping.
+          start = html.find("        // Perform one lightweight internet reachability check per page load.")
+          end = html.find("    <script>\\n        document.addEventListener('DOMContentLoaded'", start)
+          if start >= 0 and end > start:
+              html = html[:start] + "        // ZAND: no third-party connectivity ping; runtime assets remain local.\\n    </script>\\n" + html[end:]
+          if "google.com/favicon.ico" in html:
+              raise SystemExit("External connectivity ping was not removed")
+
+          # Remove upstream remote-host redirect logic if present.
+          html = re.sub(r'\\s*// redirect to http request[\\s\\S]*?(?=\\n\\s*</script>)',
+                        '\\n        // ZAND: no third-party host redirect.\\n', html, count=1)
+          html = re.sub(r'<title>.*?</title>', '<title>ZAND DIGITAL | PS4 HOST</title>', html, count=1, flags=re.S)
+          html = re.sub(r'<meta name="author"[^>]*>', '<meta name="author" content="ZAND DIGITAL; upstream credits in LICENSE and README">', html, count=1)
+
+          # Replace OpenGraph host references and disable outbound links in the host UI.
+          html = re.sub(r'<meta property="og:url"[^>]*>', '<meta property="og:url" content="https://zanddigital.github.io/">', html)
+          html = re.sub(r'<meta property="og:image"[^>]*>', '<meta property="og:image" content="https://zanddigital.github.io/favicon.ico">', html)
+          html = re.sub(r'href=["\\']https?://[^"\\']+["\\']', 'href="#"', html, flags=re.I)
+
+          brand = """<header class="zand-host-brand" aria-label="ZAND DIGITAL">
+          <div class="zand-host-logo">ZD</div>
+          <div class="zand-host-brand-name">ZANDDIGITAL</div>
+          <div class="zand-host-brand-sub">PS4 HOST <span>•</span> طراحی: معین <span>•</span> آخرین بروزرسانی: ۱۴۰۵/۱۰/۱۱</div>
+          </header>
+          <a class="zand-back-link" href="../../../index.html?choose=1">انتخاب فریمور دیگر</a>
+          <section class="zand-notice"><b>میزبان اختصاصی ZAND DIGITAL</b><ul>
+          <li>زنجیره اجرایی و فایل‌های موردنیاز از همین دامنه بارگذاری می‌شوند؛ به هاست دیگری منتقل نمی‌شوید.</li>
+          <li>کش هر فریمور جداگانه و فقط با فایل‌های ضروری همان مسیر نصب می‌شود.</li>
+          <li>در صورت بروز خطا، از تلاش‌های پیاپی خودداری کنید و کنسول را راه‌اندازی مجدد کنید.</li>
+          </ul></section>"""
+          body = re.search(r'<body\\b[^>]*>', html, flags=re.I)
+          if not body:
+              raise SystemExit("Body tag missing in new engine")
+          if "zand-host-brand" not in html:
+              html = html[:body.end()] + "\\n" + brand + html[body.end():]
+
+          theme_link = '<link rel="stylesheet" href="./includes/css/zand-theme.css?v=20270101">'
+          if "zand-theme.css" not in html:
+              html = html.replace("</head>", theme_link + "\\n</head>", 1)
+          html = re.sub(r"localStorage\\.setItem\\(['\"]autoJbTimer['\"],\\s*['\"]\\d+['\"]\\);",
+                        "localStorage.setItem('autoJbTimer', '5');", html)
+          page.write_text(html, encoding="utf-8")
+
+          # Remove optional Discord webhook support from the 14.04 Blackpool bootstrap.
+          main = root / "src/slopkit-blackpool/main.js"
+          source = main.read_text(encoding="utf-8")
+          a = source.find('        var whParam = urlParams.get("webhook");')
+          b = source.find('        var origParams = new URLSearchParams(rawQuery);', a)
+          if a >= 0 and b > a:
+              source = source[:a] + source[b:]
+          if "discord.com/api/webhooks" in source:
+              raise SystemExit("Optional webhook code remains in Blackpool bootstrap")
+          main.write_text(source, encoding="utf-8")
+
+          initial = root / "includes/js/initial.js"
+          js = initial.read_text(encoding="utf-8")
+          js = js.replace('var projectName = "WebKitty";', 'var projectName = "ZAND DIGITAL";')
+          js = re.sub(r'var defaultAutoJbTimer = \\d+;', 'var defaultAutoJbTimer = 5;', js)
+          initial.write_text(js, encoding="utf-8")
+
+          css = root / "includes/css/zand-theme.css"
+          css.parent.mkdir(parents=True, exist_ok=True)
+          css.write_text("""/* ZAND DIGITAL unified PS4 host theme */
+          html,body{min-height:100%;background:#061326!important;color:#edf5ff!important}
+          body{position:relative!important;background:radial-gradient(ellipse at 50% 28%,#102d4b 0%,#07182c 55%,#030a14 100%) fixed!important}
+          body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;background-image:linear-gradient(32deg,transparent 47%,rgba(0,132,255,.25) 48%,transparent 49%),linear-gradient(145deg,transparent 18%,rgba(214,174,66,.18) 19%,transparent 20%),repeating-linear-gradient(135deg,transparent 0 84px,rgba(0,116,255,.08) 85px 87px,transparent 88px 168px)}
+          body>*{position:relative;z-index:1}
+          .zand-host-brand{position:relative;z-index:5;width:calc(100% - 32px);max-width:1080px;margin:18px auto 10px;padding:14px;text-align:center;direction:rtl;border:1px solid rgba(211,174,66,.55);border-radius:15px;background:linear-gradient(135deg,rgba(8,20,38,.96),rgba(14,34,57,.92));box-shadow:0 12px 32px #0007,inset 0 0 22px rgba(0,132,255,.08)}
+          .zand-host-logo{font:italic 900 46px/1 Arial,sans-serif;letter-spacing:-7px;color:#ed3348;text-shadow:2px 2px 0 #111,0 6px 15px #000}
+          .zand-host-logo:after{content:"";display:inline-block}
+          .zand-host-brand-name{font:900 20px/1.5 Arial,sans-serif;letter-spacing:2px;color:#edf5ff}
+          .zand-host-brand-sub{margin-top:5px;font:700 12px/1.8 Tahoma,Arial,sans-serif;color:#d9e7f5}
+          .zand-host-brand-sub span{color:#25b9ba;padding:0 5px}
+          .zand-back-link{display:block;width:max-content;max-width:calc(100% - 24px);margin:8px auto;padding:8px 13px;border:1px solid #47718e;border-radius:8px;background:#0b1c2d;color:#eaf4fc;text-decoration:none;font:12px Tahoma}
+          .zand-notice{position:relative;z-index:3;width:calc(100% - 32px);max-width:1080px;margin:14px auto 22px;padding:18px 22px;border:1px solid rgba(37,183,183,.55);border-radius:13px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;font:16px/2 Tahoma,Arial,sans-serif;direction:rtl;text-align:right}
+          .zand-notice>b{color:#e0bd55;font-size:18px}.zand-notice ul{margin:8px 0 0;padding-right:22px}
+          @media(max-width:708px){.zand-host-brand{margin:12px auto 8px;padding:12px}.zand-host-brand-sub{font-size:10px}.zand-notice{padding:14px 16px;font-size:14px}}
+          """, encoding="utf-8")
+
+          # Make each firmware cache lean: keep the exploit chain and b19.3, omit optional payload libraries.
+          manifest_dir = root / "includes/caches/manifest"
+          for manifest in manifest_dir.glob("*.manifest"):
+              lines = manifest.read_text(encoding="utf-8").splitlines()
+              kept = []
+              for line in lines:
+                  item = line.strip()
+                  if any(x in item for x in ("/payloads/Bins/", "/payloads/Linux/", "/payloads/Homebrew/", "/payloads/Legacy/")):
+                      continue
+                  if "/payloads/HEN/goldhen_" in item and "goldhen_v2.4b19.3.bin" not in item:
+                      continue
+                  if item == "../../../includes/css/zand-theme.css":
+                      continue
+                  kept.append(line)
+              text = "\\n".join(kept)
+              if "CACHE:\\n" not in text:
+                  raise SystemExit(f"Malformed AppCache manifest: {manifest}")
+              text = text.replace("CACHE:\\n", "CACHE:\\n../../../includes/css/zand-theme.css\\n", 1)
+              text = re.sub(r"^CACHE MANIFEST\\n#[^\\n]*",
+                            "CACHE MANIFEST\\n# ZAND DIGITAL lean offline cache + GoldHEN 2.4b19.3 2027-01-01",
+                            text, count=1, flags=re.M)
+              manifest.write_text(text + "\\n", encoding="utf-8")
+              if "../../../includes/payloads/HEN/goldhen_v2.4b19.3.bin" not in text:
+                  raise SystemExit(f"GoldHEN b19.3 missing from cache: {manifest}")
+
+          # Verify every cached resource resolves locally and no optional external callback is enabled.
+          for manifest in manifest_dir.glob("*.manifest"):
+              for raw in manifest.read_text(encoding="utf-8").splitlines():
+                  item = raw.strip()
+                  if not item or item.startswith("#") or item in ("CACHE MANIFEST","CACHE:","NETWORK:","FALLBACK:","*"):
+                      continue
+                  target = (manifest.parent / item.split("?",1)[0]).resolve()
+                  if item.endswith("/"):
+                      if not target.is_dir(): raise SystemExit(f"Missing cache directory: {item}")
+                  elif not target.is_file():
+                      raise SystemExit(f"Missing cache asset: {manifest}: {item}")
+          if not (root / "includes/caches/cache1404.html").is_file():
+              raise SystemExit("14.04 cache entry page missing")
+          if "GHv2.4b19.3" not in (root / "includes/js/HENs.js").read_text(encoding="utf-8"):
+              raise SystemExit("GoldHEN 2.4b19.3 is not the selected HEN version")
+          if "SLOPKIT_BLACKPOOL" not in (root / "includes/js/firmware.js").read_text(encoding="utf-8"):
+              raise SystemExit("14.04 Blackpool chain is not present")
+          print("ZAND b19.3 route: local-only UI, 14.04 Blackpool chain and lean firmware caches verified.")
+          PY
+          for file in "$ROUTE/includes/js/HENs.js" "$ROUTE/includes/js/firmware.js" "$ROUTE/includes/js/checkFw.js" "$ROUTE/includes/js/initial.js"; do
+            node --check "$file"
+          done
+          test -s "$ROUTE/includes/payloads/HEN/goldhen_v2.4b19.3.bin"
+          echo "Isolated ZAND 5.00–14.04 / GoldHEN 2.4b19.3 engine built."
+
+      - name: Commit isolated ZAND b19.3 route
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html setup.html hosts/fw-unified-500-1404
+          if ! git diff --cached --quiet; then
+            git commit -m "Add isolated ZAND 5.00-14.04 GoldHEN 2.4b19.3 host"
+            git push origin HEAD:main
+          fi
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
