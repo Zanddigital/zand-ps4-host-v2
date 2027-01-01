@@ -990,6 +990,8 @@ jobs:
           # Make each firmware cache lean: keep the exploit chain and b19.3, omit optional payload libraries.
           manifest_dir = root / "includes/caches/manifest"
           for manifest in manifest_dir.glob("*.manifest"):
+              if manifest.name == "cachePayloads.manifest":
+                  continue  # optional payload catalog, not an offline firmware cache
               lines = manifest.read_text(encoding="utf-8").splitlines()
               kept = []
               for line in lines:
@@ -1014,6 +1016,8 @@ jobs:
 
           # Verify every cached resource resolves locally and no optional external callback is enabled.
           for manifest in manifest_dir.glob("*.manifest"):
+              if manifest.name == "cachePayloads.manifest":
+                  continue
               for raw in manifest.read_text(encoding="utf-8").splitlines():
                   item = raw.strip()
                   if not item or item.startswith("#") or item in ("CACHE MANIFEST","CACHE:","NETWORK:","FALLBACK:","*"):
