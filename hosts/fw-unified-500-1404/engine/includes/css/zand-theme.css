@@ -1,0 +1,14 @@
+/* ZAND DIGITAL unified PS4 host theme */
+html,body{min-height:100%;background:#061326!important;color:#edf5ff!important}
+body{position:relative!important;background:radial-gradient(ellipse at 50% 28%,#102d4b 0%,#07182c 55%,#030a14 100%) fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;background-image:linear-gradient(32deg,transparent 47%,rgba(0,132,255,.25) 48%,transparent 49%),linear-gradient(145deg,transparent 18%,rgba(214,174,66,.18) 19%,transparent 20%),repeating-linear-gradient(135deg,transparent 0 84px,rgba(0,116,255,.08) 85px 87px,transparent 88px 168px)}
+body>*{position:relative;z-index:1}
+.zand-host-brand{position:relative;z-index:5;width:calc(100% - 32px);max-width:1080px;margin:18px auto 10px;padding:14px;text-align:center;direction:rtl;border:1px solid rgba(211,174,66,.55);border-radius:15px;background:linear-gradient(135deg,rgba(8,20,38,.96),rgba(14,34,57,.92));box-shadow:0 12px 32px #0007,inset 0 0 22px rgba(0,132,255,.08)}
+.zand-host-logo{font:italic 900 46px/1 Arial,sans-serif;letter-spacing:-7px;color:#ed3348;text-shadow:2px 2px 0 #111,0 6px 15px #000}
+.zand-host-brand-name{font:900 20px/1.5 Arial,sans-serif;letter-spacing:2px;color:#edf5ff}
+.zand-host-brand-sub{margin-top:5px;font:700 12px/1.8 Tahoma,Arial,sans-serif;color:#d9e7f5}
+.zand-host-brand-sub span{color:#25b9ba;padding:0 5px}
+.zand-back-link{display:block;width:max-content;max-width:calc(100% - 24px);margin:8px auto;padding:8px 13px;border:1px solid #47718e;border-radius:8px;background:#0b1c2d;color:#eaf4fc;text-decoration:none;font:12px Tahoma}
+.zand-notice{position:relative;z-index:3;width:calc(100% - 32px);max-width:1080px;margin:14px auto 22px;padding:18px 22px;border:1px solid rgba(37,183,183,.55);border-radius:13px;background:linear-gradient(145deg,#10263a,#0b1724);color:#eaf4fc;font:16px/2 Tahoma,Arial,sans-serif;direction:rtl;text-align:right}
+.zand-notice>b{color:#e0bd55;font-size:18px}.zand-notice ul{margin:8px 0 0;padding-right:22px}
+@media(max-width:708px){.zand-host-brand{margin:12px auto 8px;padding:12px}.zand-host-brand-sub{font-size:10px}.zand-notice{padding:14px 16px;font-size:14px}}
