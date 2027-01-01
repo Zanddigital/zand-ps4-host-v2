@@ -60,8 +60,8 @@ This table indicates firmware versions for which the *current version* of this r
 | **Slopkit**     | Relapse  |  12.50 - 13.52 |
 | **Slopkit**     | Afterglow  |  14.00 - 14.02 |
 | **Slopkit**     | Blackpool  |  14.04 |
-| **FontFace**     | Exlpo (DCE ctx UAF)  |  14.05 |
-| **HEN Payload Loader** | - | 5.05 - latest |
+
+| **HEN Payload Loader** | - | 5.05 - 14.04 (firmware-specific) |
 
 ---
 
